@@ -109,6 +109,10 @@ function parseDateOnly(value: string, errMsg: string) {
   return new Date(year, month - 1, day, 12, 0, 0, 0);
 }
 
+// Eksplicitno dinamički: ne smije se prerenderirati ni cachirati (podaci
+// gosta / rezervacije iz URL-a).
+export const dynamic = "force-dynamic";
+
 export default async function NovaRezervacijaPage(props: {
   params: Promise<{ locale: string }>;
   searchParams: SearchParams;

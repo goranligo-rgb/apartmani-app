@@ -44,6 +44,10 @@ function daysUntil(date: Date) {
   return Math.ceil((target.getTime() - today.getTime()) / 86400000);
 }
 
+// Eksplicitno dinamički: ne smije se prerenderirati ni cachirati (podaci
+// gosta / rezervacije iz URL-a).
+export const dynamic = "force-dynamic";
+
 export default async function PregledRezervacijePage(props: {
   params: Promise<{ locale: string }>;
   searchParams: SearchParams;

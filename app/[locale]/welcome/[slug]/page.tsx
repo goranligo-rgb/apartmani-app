@@ -150,6 +150,11 @@ function formatDatum(d: Date, jezik: VodicJezik): string {
   });
 }
 
+
+// Eksplicitno dinamički: ne smije se prerenderirati ni cachirati (?t= prikazuje
+// podatke rezervacije i šifru vrata).
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
     SLUGS.map((slug) => ({ locale, slug }))

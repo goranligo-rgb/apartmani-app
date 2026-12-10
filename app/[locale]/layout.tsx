@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
+import HtmlShell from "@/components/HtmlShell";
 
 const OG_LOCALE: Record<Locale, string> = {
   hr: "hr_HR",
@@ -99,5 +100,9 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
-  return <NextIntlClientProvider>{children}</NextIntlClientProvider>;
+  return (
+    <HtmlShell lang={locale}>
+      <NextIntlClientProvider>{children}</NextIntlClientProvider>
+    </HtmlShell>
+  );
 }
