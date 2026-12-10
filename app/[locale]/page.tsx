@@ -1,4 +1,8 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { Metadata, ResolvingMetadata } from "next";
+import { K, naslovnaSlika, naslovneSlike } from "@/lib/naslovne-slike";
+import Image from "next/image";
+import { optimizabilnaSlika } from "@/lib/slike-url";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -13,6 +17,22 @@ import { tekstZa } from "@/config/vino-dozivljaji";
 // ISR: kartice objekata čitaju najnižu cijenu iz cjenika.
 export const revalidate = 3600;
 
+// og:image iz admina (/admin/naslovne-slike) samo za početnu. Namjerno NE u
+// layoutu: tamo bi svaka statična stranica u buildu radila upit u bazu.
+// Ostala polja openGrapha/Twittera preuzimaju se iz layouta.
+export async function generateMetadata(
+  _props: { params: Promise<{ locale: string }> },
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  const og = await naslovnaSlika(K.og);
+  if (!og) return {};
+  const p = await parent;
+  return {
+    openGraph: { ...(p.openGraph as Metadata["openGraph"]), images: [{ url: og }] },
+    twitter: { ...(p.twitter as Metadata["twitter"]), images: [og] },
+  };
+}
+
 // "od X € / noć" = najniža aktivna cijena noćenja u sezoni 2027.
 const SEZONA_CIJENA = 2027;
 
@@ -24,9 +44,9 @@ const fallbackHeroImages = [
 ];
 
 const OBJEKTI_KEYS = [
-  { key: "houseArt", href: "/objekti/house-art", naziv: "House Art" },
-  { key: "marty", href: "/objekti/marty", naziv: "Luxury Apartments Marty" },
-  { key: "eva", href: "/objekti/eva", naziv: "Apartments Eva" },
+  { key: "houseArt", slug: "house-art", href: "/objekti/house-art", naziv: "House Art" },
+  { key: "marty", slug: "marty", href: "/objekti/marty", naziv: "Luxury Apartments Marty" },
+  { key: "eva", slug: "eva", href: "/objekti/eva", naziv: "Apartments Eva" },
 ] as const;
 
 async function najnizeCijene(): Promise<Record<string, number | null>> {
@@ -62,7 +82,9 @@ export default async function HomePage({
 
   setRequestLocale(locale);
 
-  const heroImages = fallbackHeroImages;
+  // Naslovne slike iz admina (/admin/naslovne-slike); prazno = zadano.
+  const izbor = await naslovneSlike([K.pocetnaHero, ...OBJEKTI_KEYS.map((o) => K.kartica(o.slug))]);
+  const heroImages = izbor[K.pocetnaHero].length ? izbor[K.pocetnaHero] : fallbackHeroImages;
   const t = await getTranslations("Home");
   const tFooter = await getTranslations("Footer");
   const cijene = await najnizeCijene();
@@ -187,6 +209,18 @@ export default async function HomePage({
                 animationDelay: `${index * 120}ms`,
               }}
             >
+              {izbor[K.kartica(objekt.slug)][0] && (
+                <div className="relative -mx-7 -mt-7 mb-6 aspect-[16/10] overflow-hidden">
+                  <Image
+                    src={izbor[K.kartica(objekt.slug)][0]}
+                    alt={t(`objekti.${objekt.key}.naziv`)}
+                    fill
+                    sizes="(min-width: 1024px) 400px, 100vw"
+                    unoptimized={!optimizabilnaSlika(izbor[K.kartica(objekt.slug)][0])}
+                    className="object-cover transition duration-500 group-hover:scale-105"
+                  />
+                </div>
+              )}
               <div className="mb-5 text-sm font-bold uppercase tracking-[0.22em] text-[#c79a57]">
                 {t("objektNumberPrefix")} 0{index + 1}
               </div>

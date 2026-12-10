@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { K, naslovneSlike } from "@/lib/naslovne-slike";
 import { adminSessionOk } from "@/lib/admin-auth";
 import { STATUSI_KOJI_ZAUZIMAJU } from "@/lib/zauzeca";
 import CalendarClient from "./CalendarClient";
@@ -192,6 +193,8 @@ export default async function KalendarPage(props: {
     if (s.jedinicaId && !slikaJedinice.has(s.jedinicaId)) slikaJedinice.set(s.jedinicaId, s.url);
   }
 
+  const izborJedinica = await naslovneSlike(jediniceRaw.map((j) => K.jedinica(j.id)));
+
   const imenaGostiju = new Map<string, { ime: string; prezime: string }>();
 
   if (adminSesija) {
@@ -234,6 +237,7 @@ export default async function KalendarPage(props: {
       brojSpavacihSoba: j.brojSpavacihSoba,
       brojKupaona: j.brojKupaona,
       slika:
+        izborJedinica[K.jedinica(j.id)][0] ??
         slikaJedinice.get(j.id) ??
         [...dashboardSlikeRaw]
           .filter((s) => s.objekt?.naziv === j.objekt.naziv)

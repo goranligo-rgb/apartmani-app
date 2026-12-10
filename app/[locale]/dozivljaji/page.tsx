@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { K, naslovnaSlika } from "@/lib/naslovne-slike";
+import { optimizabilnaSlika } from "@/lib/slike-url";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
@@ -39,6 +41,7 @@ export default async function DozivljajiPage({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const fotoVino = await naslovnaSlika(K.vino);
 
   const t = tekstZa(locale).dozivljaji;
   const tHome = await getTranslations("Home");
@@ -58,6 +61,7 @@ export default async function DozivljajiPage({
       <div className="mx-auto max-w-6xl space-y-10 px-6 pb-20">
         {DOZIVLJAJI.map((d, i) => {
           const b = t.blokovi[d.id];
+          const foto = d.id === "vino" && fotoVino ? fotoVino : d.foto;
           const prikaziGumb = d.vinarija && (VINARIJA_URL || PRIKAZI_TODO);
           return (
             <section
@@ -66,7 +70,7 @@ export default async function DozivljajiPage({
               className="grid scroll-mt-[236px] overflow-hidden border border-[#e4d6c0] bg-white shadow-[0_12px_35px_rgba(0,0,0,0.08)] md:scroll-mt-[256px] md:grid-cols-2"
             >
               <div className={`relative min-h-[260px] md:min-h-[360px] ${i % 2 ? "md:order-2" : ""}`}>
-                <Image src={d.foto} alt={b.naslov} fill sizes="(min-width: 768px) 560px, 100vw" className="object-cover" />
+                <Image src={foto} alt={b.naslov} fill sizes="(min-width: 768px) 560px, 100vw" unoptimized={!optimizabilnaSlika(foto)} className="object-cover" />
               </div>
               <div className="flex flex-col justify-center p-8 md:p-12">
                 <div className="text-5xl font-black text-[#c79a57]">{String(i + 1).padStart(2, "0")}</div>

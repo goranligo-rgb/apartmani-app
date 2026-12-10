@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { K, naslovneSlike } from "@/lib/naslovne-slike";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -103,10 +104,13 @@ export default async function EvaPage({
       })
     : [];
 
-  const heroImages = slike
+  const heroIzBaze = slike
     .filter((s) => s.objektId === objekt?.id && s.prikaziNaDashboardu)
     .map((s) => s.url)
     .filter(Boolean);
+  // Izbor iz admina (/admin/naslovne-slike) ima prednost; prazno = dashboard slike.
+  const heroIzbor = (await naslovneSlike([K.objektHero(SLUG)]))[K.objektHero(SLUG)];
+  const heroImages = heroIzbor.length ? heroIzbor : heroIzBaze;
 
   // Helper-i: vrati prijevod ako postoji, inače fallback na originalnu HR vrijednost iz baze.
   const tr = (
