@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { hasLocale } from "next-intl";
+import { pronadiIliKreirajGosta, snimakGosta } from "@/lib/gost";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { Resend } from "resend";
@@ -477,35 +478,19 @@ export async function POST(req: Request) {
     );
 
     const result = await prisma.$transaction(async (tx) => {
-      const gost = await tx.gost.upsert({
-        where: {
-          email,
-        },
-        update: {
-          ime,
-          prezime,
-          telefon,
-          adresa,
-          grad,
-          drzava,
-          jezik,
-        },
-        create: {
-          ime,
-          prezime,
-          email,
-          telefon,
-          adresa,
-          grad,
-          drzava,
-          jezik,
-        },
-      });
+      // Isti email + isto ime → postojeći gost (osvježi kontakt); isti email s
+      // DRUGIM imenom → novi gost. Ime postojećeg gosta se nikad ne prepisuje.
+      const gost = await pronadiIliKreirajGosta(
+        tx,
+        { ime, prezime, email, telefon, adresa, grad, drzava, jezik },
+        { osvjeziKontakt: true, jezik: "uvijek" },
+      );
 
       const rezervacija = await tx.rezervacija.create({
         data: {
           jedinicaId,
           gostId: gost.id,
+          ...snimakGosta({ ime, prezime, telefon }),
 
           izvor: "WEB",
           status: "UPIT",

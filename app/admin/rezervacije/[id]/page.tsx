@@ -1,5 +1,6 @@
 import { adminSessionOk } from "@/lib/admin-auth";
 import Link from "next/link";
+import { pronadiIliKreirajGosta, punoImeNorm, snimakGosta } from "@/lib/gost";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -1470,38 +1471,61 @@ export default async function RezervacijaDetaljPage({
     }
 
     await prisma.$transaction(async (tx) => {
-      let prebacenoSGosta:
-        | { id: string; ime: string; prezime: string | null }
-        | null = null;
+      const sadasnji = await tx.gost.findUnique({
+        where: { id: gostId },
+        select: {
+          id: true,
+          ime: true,
+          prezime: true,
+          email: true,
+          _count: { select: { rezervacije: true } },
+        },
+      });
+      if (!sadasnji) throw new Error("Gost nije pronađen.");
 
-      if (email) {
-        const postojeci = await tx.gost.findUnique({
-          where: { email },
-          select: { id: true, ime: true, prezime: true },
+      // Gost dijeljen s drugim rezervacijama + promijenjeno ime ili email →
+      // OVA rezervacija prelazi na gosta (email + ime + prezime), postojećeg ili
+      // novog. Ostale rezervacije zadržavaju svoje ime/gosta. Inače se
+      // (jedina rezervacija tog gosta) podaci gosta ažuriraju na mjestu.
+      const promijenjenIdentitet =
+        punoImeNorm(sadasnji.ime, sadasnji.prezime) !== punoImeNorm(ime, prezime) ||
+        (sadasnji.email || "").toLowerCase() !== (email || "").toLowerCase();
+      const odvoji = sadasnji._count.rezervacije > 1 && promijenjenIdentitet;
+
+      let ciljGostId = gostId;
+      if (odvoji) {
+        const cilj = await pronadiIliKreirajGosta(
+          tx,
+          { ime, prezime, email, telefon, adresa, grad, drzava },
+          { osvjeziKontakt: true },
+        );
+        ciljGostId = cilj.id;
+        await tx.gost.update({
+          where: { id: ciljGostId },
+          data: { napomena, oznake },
         });
-
-        if (postojeci && postojeci.id !== gostId) {
-          prebacenoSGosta = postojeci;
-
-          await tx.gost.update({
-            where: { id: postojeci.id },
-            data: { email: null },
-          });
-        }
+      } else {
+        await tx.gost.update({
+          where: { id: gostId },
+          data: {
+            ime,
+            prezime,
+            email,
+            telefon,
+            adresa,
+            grad,
+            drzava,
+            napomena,
+            oznake,
+          },
+        });
       }
 
-      await tx.gost.update({
-        where: { id: gostId },
+      await tx.rezervacija.update({
+        where: { id: rezervacijaId },
         data: {
-          ime,
-          prezime,
-          email,
-          telefon,
-          adresa,
-          grad,
-          drzava,
-          napomena,
-          oznake,
+          gostId: ciljGostId,
+          ...snimakGosta({ ime, prezime, telefon }),
         },
       });
 
@@ -1509,10 +1533,17 @@ export default async function RezervacijaDetaljPage({
         data: {
           rezervacijaId,
           tip: "GOST_NAPOMENA",
-          opis: prebacenoSGosta
-            ? `Ažurirani podaci gosta. Email prebačen s gosta ${prebacenoSGosta.ime}${prebacenoSGosta.prezime ? ` ${prebacenoSGosta.prezime}` : ""} (ID: ${prebacenoSGosta.id}).`
+          opis: odvoji
+            ? `Ažurirani podaci gosta. Gost ${sadasnji.ime}${sadasnji.prezime ? ` ${sadasnji.prezime}` : ""} ima više rezervacija — ova rezervacija prebačena na gosta ${ciljGostId === gostId ? "(isti)" : `ID ${ciljGostId}`}; ostale rezervacije nepromijenjene.`
             : "Ažurirani podaci gosta.",
+          stariPodaci: JSON.stringify({
+            gostId,
+            ime: sadasnji.ime,
+            prezime: sadasnji.prezime,
+            email: sadasnji.email,
+          }),
           noviPodaci: JSON.stringify({
+            gostId: ciljGostId,
             ime,
             prezime,
             email,
@@ -1522,15 +1553,6 @@ export default async function RezervacijaDetaljPage({
             drzava,
             oznake,
             napomena,
-            ...(prebacenoSGosta
-              ? {
-                  emailPrebacenSGosta: {
-                    id: prebacenoSGosta.id,
-                    ime: prebacenoSGosta.ime,
-                    prezime: prebacenoSGosta.prezime,
-                  },
-                }
-              : {}),
           }),
           korisnikIme: "Admin",
         },

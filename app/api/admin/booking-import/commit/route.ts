@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { pronadiIliKreirajGosta, snimakGosta } from "@/lib/gost";
 import { adminSessionOk } from "@/lib/admin-auth";
 import {
   parseBookingExcel,
@@ -347,13 +348,15 @@ export async function POST(req: Request) {
           const bookingJezik = drzavaUJezik(op.gostDrzava);
 
           // Razriješi (ili kreiraj) gosta iz Excel podataka za NOVU rezervaciju.
-          // Email → idempotentni upsert; bez emaila → create (Booking gosti obično
-          // nemaju email). Vraća null ako nema ni emaila ni imena.
+          // Email → gost s istim emailom I imenom (postojeći ili novi; ime
+          // postojećem gostu se NE prepisuje); bez emaila → create (Booking gosti
+          // obično nemaju email). Vraća null ako nema ni emaila ni imena.
           const resolveNoviGostId = async (): Promise<string | null> => {
             if (op.gostEmail) {
-              const g = await tx.gost.upsert({
-                where: { email: op.gostEmail },
-                create: {
+              // Jezik: "fill if null" — postojeći gost s jezikom (npr. s weba) se ne dira.
+              const g = await pronadiIliKreirajGosta(
+                tx,
+                {
                   ime: op.gostIme || "Booking gost",
                   prezime: op.gostPrezime,
                   email: op.gostEmail,
@@ -361,21 +364,8 @@ export async function POST(req: Request) {
                   drzava: op.gostDrzava,
                   jezik: bookingJezik,
                 },
-                update: {
-                  ime: op.gostIme || undefined,
-                  prezime: op.gostPrezime,
-                  telefon: op.gostTelefon,
-                  drzava: op.gostDrzava,
-                },
-              });
-              // Postojeći gost bez jezika dobiva ga iz booking signala; ako već
-              // ima jezik (npr. web ga je postavio), NE diramo.
-              if (bookingJezik && g.jezik == null) {
-                await tx.gost.update({
-                  where: { id: g.id },
-                  data: { jezik: bookingJezik },
-                });
-              }
+                { osvjeziKontakt: true, jezik: "akoPrazan" },
+              );
               return g.id;
             } else if (op.gostIme) {
               const g = await tx.gost.create({
@@ -394,11 +384,17 @@ export async function POST(req: Request) {
 
           if (existing) {
             // INKREMENTALNI UPDATE (isti id) — hvata promjenu datuma/osoba/cijene/
-            // gosta na Bookingu. Gost: ako rezervacija već ima gosta, osvježi mu
-            // podatke u mjestu (bez dupliranja Gost-reda pri re-importu); inače
-            // razriješi novog.
+            // gosta na Bookingu. Gost: ako rezervacija već ima gosta KOJI NIJE
+            // dijeljen s drugim rezervacijama, osvježi mu podatke u mjestu (bez
+            // dupliranja Gost-reda pri re-importu). Dijeljenom gostu se ime NE
+            // dira — ime ide samo u snimak ove rezervacije. Bez gosta → razriješi.
             let gostId = existing.gostId;
-            if (gostId) {
+            const brojRezGosta = gostId
+              ? await tx.rezervacija.count({ where: { gostId } })
+              : 0;
+            if (gostId && brojRezGosta > 1) {
+              // dijeljen gost: ostaje povezan, ime samo na rezervaciji (snimak)
+            } else if (gostId) {
               await tx.gost.update({
                 where: { id: gostId },
                 data: {
@@ -425,6 +421,9 @@ export async function POST(req: Request) {
                 bookingExternalId: op.bookingId,
                 blokadaId: op.blokadaId,
                 gostId,
+                ...(op.gostIme
+                  ? snimakGosta({ ime: op.gostIme, prezime: op.gostPrezime, telefon: op.gostTelefon })
+                  : {}),
               },
             });
             continue;
@@ -438,6 +437,9 @@ export async function POST(req: Request) {
             data: {
               jedinicaId: op.jedinicaId,
               gostId,
+              ...(op.gostIme
+                ? snimakGosta({ ime: op.gostIme, prezime: op.gostPrezime, telefon: op.gostTelefon })
+                : {}),
               izvor: "BOOKING",
               status: "PLACENO",
               datumOd: op.datumOd,

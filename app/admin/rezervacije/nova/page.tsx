@@ -1,5 +1,6 @@
 import { adminSessionOk } from "@/lib/admin-auth";
 import Link from "next/link";
+import { pronadiIliKreirajGosta, snimakGosta } from "@/lib/gost";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { ReactNode } from "react";
@@ -739,52 +740,19 @@ export default async function NovaAdminRezervacijaPage({
       throw new Error("Odaberite način kreiranja rezervacije.");
     }
 
-    let gost;
-
-    if (email) {
-      gost = await prisma.gost.upsert({
-        where: {
-          email,
-        },
-        update: {
-          ime,
-          prezime: prezime || null,
-          telefon: telefon || null,
-          adresa: adresa || null,
-          grad: grad || null,
-          drzava: drzava || null,
-          jezik,
-        },
-        create: {
-          ime,
-          prezime: prezime || null,
-          email,
-          telefon: telefon || null,
-          adresa: adresa || null,
-          grad: grad || null,
-          drzava: drzava || null,
-          jezik,
-        },
-      });
-    } else {
-      gost = await prisma.gost.create({
-        data: {
-          ime,
-          prezime: prezime || null,
-          email: null,
-          telefon: telefon || null,
-          adresa: adresa || null,
-          grad: grad || null,
-          drzava: drzava || null,
-          jezik,
-        },
-      });
-    }
+    // Isti email + isto ime → postojeći gost; isti email s drugim imenom (ili
+    // bez emaila) → novi gost. Ime postojećeg gosta se nikad ne prepisuje.
+    const gost = await pronadiIliKreirajGosta(
+      prisma,
+      { ime, prezime, email: email || null, telefon, adresa, grad, drzava, jezik },
+      { osvjeziKontakt: true, jezik: "uvijek" },
+    );
 
     const rezervacija = await prisma.rezervacija.create({
       data: {
         jedinicaId,
         gostId: gost.id,
+        ...snimakGosta({ ime, prezime, telefon }),
         izvor: "ADMIN",
         status,
         datumOd,
