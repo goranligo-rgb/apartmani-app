@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { Resend } from "resend";
+import { posaljiResend } from "@/lib/resend-posalji";
 import { stripe } from "@/lib/stripe";
 import { sinkronizirajTtlockSifru } from "@/lib/ttlock";
 import { potvrdiNaplatu } from "@/lib/potvrdaNaplate";
@@ -42,7 +42,6 @@ type SearchParams = Promise<{
   racunPoslan?: string; // "1" = račun uspješno poslan
 }>;
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const BCC_EMAIL = process.env.MAIL_BCC || "goran@malinska-stay.hr";
 
 function getMailFrom() {
@@ -594,7 +593,7 @@ export default async function RezervacijaDetaljPage({
       const jezik = odaberiJezikMaila(rezerviraniJezik(r.gost));
       const t = dohvatiPrijevode(jezik).rezervacijaOdbijena;
 
-      await resend.emails.send({
+      const rezultat = await posaljiResend({
         from: getMailFrom(),
         to: r.gost.email,
         bcc: [BCC_EMAIL],
@@ -647,7 +646,8 @@ export default async function RezervacijaDetaljPage({
           to: r.gost.email,
           subject: t.subject,
           tip: "OTKAZIVANJE_REZERVACIJE",
-          status: "POSLANO",
+          status: rezultat.ok ? "POSLANO" : "GRESKA",
+          greska: rezultat.ok ? null : rezultat.greska,
         },
       });
     }
@@ -807,7 +807,7 @@ export default async function RezervacijaDetaljPage({
       mailGreska = "Gost nema upisanu email adresu. Mail nije stvarno poslan.";
     } else {
       try {
-        await resend.emails.send({
+        const rezultat = await posaljiResend({
           from: getMailFrom(),
           to: r.gost.email,
           bcc: [BCC_EMAIL],
@@ -871,7 +871,8 @@ export default async function RezervacijaDetaljPage({
         `,
         });
 
-        mailStatus = "POSLANO";
+        if (rezultat.ok) mailStatus = "POSLANO";
+        else mailGreska = rezultat.greska;
       } catch (error: any) {
         mailGreska =
           error?.message ||

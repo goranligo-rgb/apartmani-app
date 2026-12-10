@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { Resend } from "resend";
+import { posaljiResend } from "@/lib/resend-posalji";
 import { KategorijaTroska, IzvorTroska } from "@prisma/client";
 import {
   osobaRijec,
@@ -25,7 +25,6 @@ import {
   ulazakIstiDan,
 } from "@/lib/ciscenje/ciscenjeVrijeme";
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
 
 function startOfDay(d: Date) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -818,7 +817,7 @@ export async function generirajINaPosalji(opcije?: {
   </div>
 `;
 
-  await resend.emails.send({
+  const rezultat = await posaljiResend({
     from: "Malinska Stay <rezervacije@malinska-stay.hr>",
     to: agencija.email,
     cc: ccList,
@@ -826,6 +825,12 @@ export async function generirajINaPosalji(opcije?: {
     html,
     replyTo: "goran@malinska-stay.hr",
   });
+
+  // Resend SDK ne baca na grešku — bez ove provjere narudžba bi bila
+  // označena kao poslana, a napomena agenciji obrisana iako mail nije otišao.
+  if (!rezultat.ok) {
+    throw new Error(`Mail rasporeda čišćenja nije poslan: ${rezultat.greska}`);
+  }
 
   await prisma.ciscenjeNarudzba.update({
     where: {
@@ -838,7 +843,7 @@ export async function generirajINaPosalji(opcije?: {
   });
 
   // Jednokratna napomena agenciji — briše se TEK nakon stvarnog slanja maila.
-  // (Rana grana "Nema stavki" i greška u resend.emails.send ne dođu dovde, pa
+  // (Rana grana "Nema stavki" i neuspjelo slanje (throw gore) ne dođu dovde, pa
   // napomena ostaje za idući plan ako mail nije poslan.)
   if (postavke.napomenaAgenciji) {
     await prisma.ciscenjeMailPostavke.update({

@@ -2,7 +2,7 @@ import { preuzmiRacunPdf } from "@/lib/racun-pdf";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { generateRacunPdf } from "@/lib/generateRacunPdf";
-import { Resend } from "resend";
+import { posaljiResend } from "@/lib/resend-posalji";
 import { revalidatePath } from "next/cache";
 import {
   dohvatiPrijevode,
@@ -20,7 +20,6 @@ import { rezerviraniJezik } from "@/lib/jezik";
 // server-side fetch ne nosi preglednikov admin cookie. Sada te akcije
 // zovu potvrdiNaplatu() direktno (in-process), bez auth gatea i fetch-a.
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const BCC_EMAIL = process.env.MAIL_BCC || "goran@malinska-stay.hr";
 
 function sanitizePrefix(value?: string | null) {
@@ -335,7 +334,7 @@ export async function potvrdiNaplatu(
       const datumOd = formatDateZaMail(placanje.rezervacija.datumOd, jezik);
       const datumDo = formatDateZaMail(placanje.rezervacija.datumDo, jezik);
 
-      const mailResult = await resend.emails.send({
+      const mailResult = await posaljiResend({
         from: "Malinska Stay <rezervacije@malinska-stay.hr>",
         to: email,
         cc: ccEmails,
@@ -396,7 +395,7 @@ export async function potvrdiNaplatu(
         ],
       });
 
-      if (mailResult.error) {
+      if (!mailResult.ok) {
         await tx.emailLog.create({
           data: {
             rezervacijaId: placanje.rezervacijaId,
@@ -407,8 +406,7 @@ export async function potvrdiNaplatu(
                 ? "POTVRDA_REZERVACIJE"
                 : "HVALA_NA_PLACANJU",
             status: "GRESKA",
-            greska:
-              mailResult.error.message || "Resend greška kod slanja maila.",
+            greska: mailResult.greska,
           },
         });
       } else {

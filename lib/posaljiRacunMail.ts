@@ -1,6 +1,6 @@
 import { preuzmiRacunPdf } from "@/lib/racun-pdf";
 import { prisma } from "@/lib/prisma";
-import { Resend } from "resend";
+import { posaljiResend } from "@/lib/resend-posalji";
 import { dohvatiPrijevode, odaberiJezikMaila } from "@/lib/mailovi";
 import { rezerviraniJezik } from "@/lib/jezik";
 
@@ -16,7 +16,6 @@ import { rezerviraniJezik } from "@/lib/jezik";
 // Funkcija NE baca — vraća rezultat objekt (isti uzorak kao potvrdiNaplatu),
 // pa pozivatelj sam odlučuje kako prikazati grešku.
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const BCC_EMAIL = process.env.MAIL_BCC || "goran@malinska-stay.hr";
 
 export type PosaljiRacunResult =
@@ -77,7 +76,7 @@ export async function posaljiRacunMail(
   // Resend SDK ne baca na error, već vraća { data, error }. Provjera
   // `result.error` sprječava lažno-pozitivni EmailLog status "POSLANO"
   // kad Resend stvarno vrati grešku (npr. domain/credit/attachment).
-  const result = await resend.emails.send({
+  const result = await posaljiResend({
     from: process.env.MAIL_FROM || "Malinska Stay <rezervacije@malinska-stay.hr>",
     replyTo: "rezervacije@malinska-stay.hr",
     to: email,
@@ -96,10 +95,9 @@ export async function posaljiRacunMail(
     ],
   });
 
-  if (result.error) {
-    const greskaText =
-      result.error.message || JSON.stringify(result.error).slice(0, 500);
-    console.error("[posaljiRacunMail] Resend error:", result.error);
+  if (!result.ok) {
+    const greskaText = result.greska;
+    console.error("[posaljiRacunMail] Resend error:", greskaText);
     await prisma.emailLog.create({
       data: {
         rezervacijaId: racun.rezervacijaId,

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { generateRacunPdf } from "@/lib/generateRacunPdf";
-import { Resend } from "resend";
+import { posaljiResend } from "@/lib/resend-posalji";
 import { zaprimiAutoriziranuRezervaciju } from "@/lib/zaprimiRezervaciju";
 import {
   dohvatiPrijevode,
@@ -15,7 +15,6 @@ import { rezerviraniJezik } from "@/lib/jezik";
 
 export const dynamic = "force-dynamic";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const BCC_EMAIL = process.env.MAIL_BCC || "goran@malinska-stay.hr";
 
 type SearchParams = Promise<{
@@ -361,7 +360,7 @@ async function obradiPlacanjeAkoTreba(placanjeId: string, sessionId?: string) {
 
     const subject = t.subject(placeno);
 
-    await resend.emails.send({
+    const rezultat = await posaljiResend({
       from: getMailFrom(),
       to: gost.email,
       bcc: [BCC_EMAIL],
@@ -421,7 +420,8 @@ async function obradiPlacanjeAkoTreba(placanjeId: string, sessionId?: string) {
           to: gost.email,
           subject,
           tip: "RACUN",
-          status: "POSLANO",
+          status: rezultat.ok ? "POSLANO" : "GRESKA",
+          greska: rezultat.ok ? null : rezultat.greska,
         },
       });
     } catch {

@@ -16,20 +16,29 @@ export async function sendMail({ to, subject, html, headers }: SendMailInput) {
     };
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from,
-      to,
-      subject,
-      html,
-      ...(headers ? { headers } : {}),
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to,
+        subject,
+        html,
+        ...(headers ? { headers } : {}),
+      }),
+    });
+  } catch (err) {
+    // Mrežna greška — vrati rezultat umjesto iznimke (pozivatelj upisuje GRESKA).
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
 
   if (!response.ok) {
     const text = await response.text();

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { Resend } from "resend";
+import { posaljiResend } from "@/lib/resend-posalji";
 import { mozdaPosaljiNadopunu } from "@/lib/ciscenje/mozdaPosaljiNadopunu";
 import {
   BUNDLE,
@@ -31,7 +31,6 @@ import { kratkaJedinica } from "@/lib/smsIzvjestaj";
 //   pokriva rubni slučaj ručnog reseta statusa na UPIT nakon već poslanih
 //   mailova (npr. /admin/reset-rezervacije).
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const BCC_EMAIL = process.env.MAIL_BCC || "goran@malinska-stay.hr";
 
 function formatDate(value?: Date | string | null) {
@@ -223,7 +222,8 @@ export async function zaprimiAutoriziranuRezervaciju(args: {
     const baseUrl = await getAppUrl();
 
     if (adminEmails.length > 0) {
-      await resend.emails.send({
+      // Bez EmailLog-a (interni mail domaćinu); neuspjeh se samo bilježi u log.
+      const rezultat = await posaljiResend({
         from: getMailFrom(),
         to: adminEmails,
         bcc: [BCC_EMAIL],
@@ -256,6 +256,9 @@ export async function zaprimiAutoriziranuRezervaciju(args: {
             `,
         }),
       });
+      if (!rezultat.ok) {
+        console.error("[zaprimiRezervaciju] Admin mail nije poslan:", rezultat.greska);
+      }
     }
   } catch (mailError) {
     console.error("[zaprimiRezervaciju] Greška kod slanja admin maila:", mailError);
@@ -290,7 +293,7 @@ export async function zaprimiAutoriziranuRezervaciju(args: {
   // ── Mail gostu: "Rezervacija je zaprimljena" ──
   try {
     if (gostEmail) {
-      await resend.emails.send({
+      const rezultat = await posaljiResend({
         from: getMailFrom(),
         to: gostEmail,
         bcc: [BCC_EMAIL],
@@ -335,7 +338,8 @@ export async function zaprimiAutoriziranuRezervaciju(args: {
           to: gostEmail,
           subject: t.subject,
           tip: "POTVRDA_REZERVACIJE",
-          status: "POSLANO",
+          status: rezultat.ok ? "POSLANO" : "GRESKA",
+          greska: rezultat.ok ? null : rezultat.greska,
         },
       });
     }

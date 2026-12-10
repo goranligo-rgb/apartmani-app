@@ -3,9 +3,8 @@
 import { adminSessionOk } from "@/lib/admin-auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { Resend } from "resend";
+import { posaljiResend } from "@/lib/resend-posalji";
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
 
 export async function sendCiscenjeEmail(formData: FormData) {
   // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
@@ -75,7 +74,7 @@ export async function sendCiscenjeEmail(formData: FormData) {
     `;
 
     // slanje maila
-    await resend.emails.send({
+    const rezultat = await posaljiResend({
       from: "Malinska Stay <rezervacije@malinska-stay.hr>",
       to: narudzba.emailPrimatelja,
       cc: ccList,
@@ -83,6 +82,11 @@ export async function sendCiscenjeEmail(formData: FormData) {
       html,
       replyTo: "goran@malinska-stay.hr",
     });
+
+    // Neuspjelo slanje ne smije označiti narudžbu kao poslanu.
+    if (!rezultat.ok) {
+      return { success: false, error: rezultat.greska };
+    }
 
     // update statusa
     await prisma.ciscenjeNarudzba.update({

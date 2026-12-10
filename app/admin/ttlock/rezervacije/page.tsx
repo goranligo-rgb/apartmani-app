@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { zagrebWallClockToInstant, formatZagreb } from "@/lib/dates";
 import { obrisiTtlockSifru } from "@/lib/ttlock";
 import { revalidatePath } from "next/cache";
-import { Resend } from "resend";
+import { posaljiResend } from "@/lib/resend-posalji";
 import {
   dohvatiPrijevode,
   odaberiJezikMaila,
@@ -14,7 +14,6 @@ import { rezerviraniJezik } from "@/lib/jezik";
 
 export const dynamic = "force-dynamic";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const BCC_EMAIL = process.env.MAIL_BCC || "goran@malinska-stay.hr";
 
 function generirajSifruIzTelefona(telefon?: string | null) {
@@ -243,7 +242,7 @@ async function posaljiSifruGostu(formData: FormData) {
             ? undefined
             : rezervacija.jedinica.naziv;
 
-    await resend.emails.send({
+    const rezultat = await posaljiResend({
         from: process.env.MAIL_FROM || "Malinska Stay <rezervacije@malinska-stay.hr>",
         to: rezervacija.gost.email,
         bcc: [BCC_EMAIL],
@@ -265,6 +264,12 @@ async function posaljiSifruGostu(formData: FormData) {
             </div>
         `,
     });
+
+    // Bez EmailLog tipa za šifru — ali neuspjelo slanje NE smije označiti
+    // šifre kao poslane gostu; admin dobije grešku i može pokušati ponovno.
+    if (!rezultat.ok) {
+        throw new Error(`Mail sa šifrom nije poslan: ${rezultat.greska}`);
+    }
 
     await prisma.rezervacijaTtlockSifra.updateMany({
         where: {

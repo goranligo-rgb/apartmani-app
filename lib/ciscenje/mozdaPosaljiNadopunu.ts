@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { Resend } from "resend";
+import { posaljiResend } from "@/lib/resend-posalji";
 import { formatZagreb } from "@/lib/dates";
 import {
   stavkaZaNovuRezervaciju,
@@ -42,7 +42,6 @@ import { efektivniDatumCiscenja } from "@/lib/ciscenje/ciscenjeVrijeme";
 //   3. app/api/admin/booking-import/commit/route.ts (samo STVARNO novokreirane
 //      iz `tx.rezervacija.create`, NE idempotentni update-ovi postojećih)
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
 
 export type NadopunaArgs = {
   rezervacijaIds: string[];
@@ -307,7 +306,7 @@ export async function mozdaPosaljiNadopunu(
       },
     });
 
-    await resend.emails.send({
+    const rezultat = await posaljiResend({
       from: "Malinska Stay <rezervacije@malinska-stay.hr>",
       to: agencija.email,
       cc: ccList,
@@ -315,6 +314,12 @@ export async function mozdaPosaljiNadopunu(
       html,
       replyTo: "goran@malinska-stay.hr",
     });
+
+    // Neuspjelo slanje → vanjski catch ({ skipped: 'error' }); narudžba ostaje
+    // poslanoEmail=false i nema zapisa Zadatak/Trosak.
+    if (!rezultat.ok) {
+      throw new Error(`Nadopuna rasporeda nije poslana: ${rezultat.greska}`);
+    }
 
     await prisma.ciscenjeNarudzba.update({
       where: { id: narudzba.id },
@@ -328,7 +333,7 @@ export async function mozdaPosaljiNadopunu(
     //
     // NAMJERNO NAKON slanja maila. Cijela funkcija je omotana vanjskim
     // try/catch koji na grešci vraća { skipped: 'error' } — da je upis prije
-    // `resend.emails.send`, pad upisa bi progutao i mail, pa agencija ne bi
+    // slanja maila, pad upisa bi progutao i mail, pa agencija ne bi
     // saznala za smjenu. Mail je važniji od zapisa, zato ide prvi.
     //
     // Vlastiti try/catch: greška ovdje NE smije promijeniti već poslani mail
