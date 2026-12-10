@@ -54,7 +54,6 @@ export default async function DozivljajiPage({
         <h1 className="text-5xl font-bold text-[#2e2923] md:text-6xl">{t.naslov}</h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#6f665a]">
           {t.uvod}
-          {PRIKAZI_TODO && <span className="ml-2 bg-red-600 px-1.5 text-xs font-bold text-white">TODO</span>}
         </p>
       </section>
 

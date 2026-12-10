@@ -52,9 +52,9 @@ export const VINA: Record<ObjektVino, { naziv: string | null }> = {
 // Doživljaji redom (numerirani blokovi 01, 02 …). todo=true → tekst je privremen.
 export const DOZIVLJAJI = [
   { id: "vino", foto: FOTO.vino, todo: false, vinarija: true },
-  { id: "more", foto: FOTO.more, todo: true, vinarija: false },
+  { id: "more", foto: FOTO.more, todo: false, vinarija: false },
   { id: "brod", foto: FOTO.brod, todo: false, vinarija: false },
-  { id: "setnica", foto: FOTO.setnica, todo: true, vinarija: false },
+  { id: "setnica", foto: FOTO.setnica, todo: false, vinarija: false },
 ] as const;
 
 export type DozivljajId = (typeof DOZIVLJAJI)[number]["id"];
@@ -71,12 +71,12 @@ type Tekst = {
   };
   dozivljaji: {
     naslov: string;
-    uvod: string; // TODO
+    uvod: string;
     metaOpis: string;
     gumbVinarija: string;
     gumbBrod: string; // bez NAJAM_BRODA_URL: WhatsApp
     gumbBrodUrl: string; // s NAJAM_BRODA_URL: stranica iznajmljivača
-    blokovi: Record<DozivljajId, { naslov: string; tekst: string }>; // vino gotovo, ostalo TODO
+    blokovi: Record<DozivljajId, { naslov: string; tekst: string }>;
   };
 };
 
@@ -98,16 +98,16 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     dozivljaji: {
       naslov: "Doživljaji",
-      uvod: "Malinska nije samo smještaj. Ovo su naše preporuke za dane između plaže i večere.",
+      uvod: "Malinska nije samo mjesto za spavanje. Ovdje dani teku sporije – jutarnja kava uz more, kupanje u uvalama, večera uz zalazak sunca. Izdvojili smo ono što i sami najviše volimo, a za sve ostalo slobodno nas pitajte.",
       metaOpis: "Vino Kostanjevec, more i plaže, izlet brodom i šetnica uz more u Malinskoj na otoku Krku.",
       gumbVinarija: "Posjetite vinariju",
       gumbBrod: "Pitajte nas",
       gumbBrodUrl: "Posjetite iznajmljivača",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Obiteljska vinarija u uzletu, na granici Podravine i Kalničkog gorja. Graševina, sauvignon, rizling i pjenušci proizvedeni klasičnom metodom – svježa, lagana vina za ljetne večeri uz more. Rado ćemo vam preporučiti vino za vaš boravak." },
-        more: { naslov: "More i plaže", tekst: "Šljunčane uvale i plaže s borovom hladovinom udaljene su nekoliko minuta od vaših vrata." },
-        brod: { naslov: "Najam broda", tekst: "Otkrijte skrivene uvale Krka s mora. U Malinskoj možete unajmiti gliser ili brodicu, s dozvolom ili bez nje, na pola dana ili cijeli dan. Javite nam se – preporučit ćemo provjerenog iznajmljivača i pomoći oko rezervacije." },
-        setnica: { naslov: "Šetnica uz more", tekst: "Staza uz obalu vodi od luke do okolnih uvala — idealna za jutarnju šetnju ili trčanje." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Naša obiteljska vinarija nalazi se na obroncima Kalnika, na granici Podravine i Kalničkog gorja. Vinogradi su mladi, a cilj od prvog dana isti: moderna, lagana i elegantna vina koja se piju s užitkom. Graševina, sauvignon i rizling svježi su i voćni, a pjenušce radimo klasičnom metodom, s drugim vrenjem u boci. Bocu našeg vina naći ćete u svom apartmanu, a rado ćemo vam preporučiti i vino za posebnu večeru." },
+        more: { naslov: "More i plaže", tekst: "Malinska je poznata po bistrom moru i plažama u hladu borova. Do mora se dolazi pješice, a uz obalu se nižu šljunčane uvale, kamene ploče za sunčanje i plaže prikladne za djecu, s plitkim ulazom u more. Za mirnije kupanje preporučujemo jutro ili kasno poslijepodne, kad je svjetlo najljepše. Pitajte nas za naše omiljene uvale – neke se znaju samo kad vam ih netko pokaže." },
+        brod: { naslov: "Najam broda", tekst: "Otok Krk najljepše se vidi s mora. U Malinskoj možete unajmiti gliser ili brodicu, s dozvolom ili bez nje, na pola dana ili cijeli dan, i obići skrivene uvale do kojih se kopnom teško dolazi. Javite nam se – preporučit ćemo provjerenog iznajmljivača i pomoći oko rezervacije." },
+        setnica: { naslov: "Šetnica uz more", tekst: "Šetnica uz more vodi kroz centar Malinske, pokraj luke i kroz borovu šumu uz obalu. Idealna je za jutarnje trčanje, popodnevnu šetnju s djecom ili večernji izlazak na sladoled i večeru u nekom od restorana uz more. Navečer, kad se upale svjetla u luci, Malinska je najljepša." },
       },
     },
   },
@@ -128,16 +128,16 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     dozivljaji: {
       naslov: "Experiences",
-      uvod: "Malinska is more than a place to stay. Here are our tips for the days between the beach and dinner.",
+      uvod: "Malinska is more than a place to sleep. Here the days run slower – morning coffee by the sea, a swim in the coves, dinner at sunset. We have picked out what we love most ourselves, and for anything else, just ask us.",
       metaOpis: "Kostanjevec wine, sea and beaches, boat trips and the seaside promenade in Malinska on the island of Krk.",
       gumbVinarija: "Visit the winery",
       gumbBrod: "Ask us",
       gumbBrodUrl: "Visit the rental",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "A family winery on the rise, where Podravina meets the Kalnik hills. Graševina, Sauvignon, Riesling and sparkling wines made by the traditional method – fresh, light wines for summer evenings by the sea. We will gladly recommend a wine for your stay." },
-        more: { naslov: "Sea and beaches", tekst: "Pebble coves and beaches shaded by pines are just a few minutes from your door." },
-        brod: { naslov: "Boat rental", tekst: "Discover Krk's hidden coves from the sea. In Malinska you can rent a speedboat or a small boat, with or without a licence, for half a day or a full day. Get in touch – we will recommend a trusted rental and help with the booking." },
-        setnica: { naslov: "Seaside promenade", tekst: "The coastal path leads from the harbour to the nearby coves — perfect for a morning walk or run." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Our family winery lies on the slopes of Kalnik, where Podravina meets the Kalnik hills. The vineyards are young, and the goal has been the same from day one: modern, light and elegant wines that are a pleasure to drink. Our Graševina, Sauvignon and Riesling are fresh and fruity, and we make our sparkling wines by the traditional method, with a second fermentation in the bottle. You will find a bottle of our wine in your apartment, and we will gladly recommend a wine for a special dinner too." },
+        more: { naslov: "Sea and beaches", tekst: "Malinska is known for its clear sea and beaches in the shade of pine trees. The sea is within walking distance, and along the coast you will find pebble coves, flat stone slabs for sunbathing and child-friendly beaches with a gentle entry into the water. For a quieter swim we recommend the morning or late afternoon, when the light is at its most beautiful. Ask us about our favourite coves – some you only find when someone shows you the way." },
+        brod: { naslov: "Boat rental", tekst: "The island of Krk is at its most beautiful from the sea. In Malinska you can rent a speedboat or a small boat, with or without a licence, for half a day or a full day, and explore hidden coves that are hard to reach by land. Get in touch – we will recommend a trusted rental and help with the booking." },
+        setnica: { naslov: "Seaside promenade", tekst: "The seaside promenade runs through the centre of Malinska, past the harbour and through the pine forest along the coast. It is perfect for a morning run, an afternoon walk with the children or an evening out for ice cream and dinner at one of the restaurants by the sea. In the evening, when the lights come on in the harbour, Malinska is at its loveliest." },
       },
     },
   },
@@ -158,16 +158,16 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     dozivljaji: {
       naslov: "Erlebnisse",
-      uvod: "Malinska ist mehr als eine Unterkunft. Hier unsere Tipps für die Tage zwischen Strand und Abendessen.",
+      uvod: "Malinska ist mehr als ein Ort zum Schlafen. Hier vergehen die Tage langsamer – der Morgenkaffee am Meer, ein Bad in den Buchten, das Abendessen bei Sonnenuntergang. Wir haben zusammengestellt, was wir selbst am meisten lieben – und für alles andere fragen Sie uns einfach.",
       metaOpis: "Kostanjevec-Wein, Meer und Strände, Bootsausflüge und die Uferpromenade in Malinska auf der Insel Krk.",
       gumbVinarija: "Weingut besuchen",
       gumbBrod: "Fragen Sie uns",
       gumbBrodUrl: "Zum Vermieter",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Ein aufstrebendes Familienweingut an der Grenze zwischen der Podravina und dem Kalnik-Gebirge. Graševina, Sauvignon, Riesling und Schaumweine nach klassischer Methode – frische, leichte Weine für Sommerabende am Meer. Gerne empfehlen wir Ihnen einen Wein für Ihren Aufenthalt." },
-        more: { naslov: "Meer und Strände", tekst: "Kiesbuchten und Strände im Schatten der Pinien liegen nur wenige Minuten von Ihrer Tür entfernt." },
-        brod: { naslov: "Bootsverleih", tekst: "Entdecken Sie die versteckten Buchten von Krk vom Meer aus. In Malinska können Sie ein Motorboot oder ein kleines Boot mieten, mit oder ohne Bootsführerschein, für einen halben oder ganzen Tag. Melden Sie sich bei uns – wir empfehlen Ihnen einen bewährten Vermieter und helfen bei der Reservierung." },
-        setnica: { naslov: "Uferpromenade", tekst: "Der Küstenweg führt vom Hafen zu den nahen Buchten — ideal für einen Morgenspaziergang oder Lauf." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Unser Familienweingut liegt an den Hängen des Kalnik, an der Grenze zwischen der Podravina und dem Kalnik-Gebirge. Die Weinberge sind jung, das Ziel ist seit dem ersten Tag dasselbe: moderne, leichte und elegante Weine, die man mit Genuss trinkt. Graševina, Sauvignon und Riesling sind frisch und fruchtig, unsere Schaumweine entstehen nach klassischer Methode mit zweiter Gärung in der Flasche. Eine Flasche unseres Weins finden Sie in Ihrem Apartment – und gerne empfehlen wir Ihnen auch einen Wein für ein besonderes Abendessen." },
+        more: { naslov: "Meer und Strände", tekst: "Malinska ist bekannt für sein klares Meer und Strände im Schatten der Pinien. Zum Meer geht man zu Fuß, und entlang der Küste reihen sich Kiesbuchten, flache Steinplatten zum Sonnen und kinderfreundliche Strände mit flachem Einstieg ins Wasser. Für ein ruhigeres Bad empfehlen wir den Morgen oder den späten Nachmittag, wenn das Licht am schönsten ist. Fragen Sie uns nach unseren Lieblingsbuchten – manche findet man nur, wenn sie einem jemand zeigt." },
+        brod: { naslov: "Bootsverleih", tekst: "Die Insel Krk zeigt sich vom Meer aus am schönsten. In Malinska können Sie ein Motorboot oder ein kleines Boot mieten, mit oder ohne Bootsführerschein, für einen halben oder ganzen Tag, und versteckte Buchten erkunden, die über Land kaum erreichbar sind. Melden Sie sich bei uns – wir empfehlen Ihnen einen bewährten Vermieter und helfen bei der Reservierung." },
+        setnica: { naslov: "Uferpromenade", tekst: "Die Uferpromenade führt durch das Zentrum von Malinska, vorbei am Hafen und durch den Pinienwald entlang der Küste. Sie ist ideal zum Joggen am Morgen, für einen Nachmittagsspaziergang mit den Kindern oder abends für ein Eis und ein Abendessen in einem der Restaurants am Meer. Am Abend, wenn im Hafen die Lichter angehen, ist Malinska am schönsten." },
       },
     },
   },
@@ -188,16 +188,16 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     dozivljaji: {
       naslov: "Esperienze",
-      uvod: "Malinska non è solo un alloggio. Ecco i nostri consigli per le giornate tra la spiaggia e la cena.",
+      uvod: "Malinska non è solo un posto dove dormire. Qui le giornate scorrono più lente – il caffè del mattino in riva al mare, un bagno nelle calette, la cena al tramonto. Abbiamo scelto ciò che amiamo di più anche noi; per tutto il resto, chiedeteci pure.",
       metaOpis: "Vino Kostanjevec, mare e spiagge, gite in barca e la passeggiata sul mare a Malinska, sull'isola di Krk.",
       gumbVinarija: "Visitate la cantina",
       gumbBrod: "Chiedeteci",
       gumbBrodUrl: "Vai al noleggio",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Una cantina di famiglia in crescita, al confine tra la Podravina e i monti del Kalnik. Graševina, Sauvignon, Riesling e spumanti metodo classico – vini freschi e leggeri per le sere d'estate al mare. Saremo felici di consigliarvi un vino per il vostro soggiorno." },
-        more: { naslov: "Mare e spiagge", tekst: "Calette di ciottoli e spiagge all'ombra dei pini sono a pochi minuti dalla vostra porta." },
-        brod: { naslov: "Noleggio barche", tekst: "Scoprite dal mare le calette nascoste di Krk. A Malinska potete noleggiare un motoscafo o una piccola barca, con o senza patente nautica, per mezza giornata o una giornata intera. Scriveteci – vi consiglieremo un noleggio di fiducia e vi aiuteremo con la prenotazione." },
-        setnica: { naslov: "Passeggiata sul mare", tekst: "Il sentiero costiero porta dal porto alle calette vicine — ideale per una passeggiata o una corsa al mattino." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "La nostra cantina di famiglia si trova sulle pendici del Kalnik, al confine tra la Podravina e i monti del Kalnik. I vigneti sono giovani e l'obiettivo è lo stesso dal primo giorno: vini moderni, leggeri ed eleganti, da bere con piacere. Graševina, Sauvignon e Riesling sono freschi e fruttati, mentre gli spumanti li produciamo con metodo classico, con seconda fermentazione in bottiglia. Troverete una bottiglia del nostro vino nel vostro appartamento, e saremo felici di consigliarvi anche un vino per una cena speciale." },
+        more: { naslov: "Mare e spiagge", tekst: "Malinska è famosa per il mare limpido e le spiagge all'ombra dei pini. Al mare si arriva a piedi, e lungo la costa si susseguono calette di ciottoli, lastre di pietra per prendere il sole e spiagge adatte ai bambini, con un ingresso in acqua poco profondo. Per un bagno più tranquillo consigliamo la mattina o il tardo pomeriggio, quando la luce è più bella. Chiedeteci delle nostre calette preferite – alcune si scoprono solo se qualcuno ve le mostra." },
+        brod: { naslov: "Noleggio barche", tekst: "L'isola di Krk si ammira al meglio dal mare. A Malinska potete noleggiare un motoscafo o una piccola barca, con o senza patente nautica, per mezza giornata o una giornata intera, e scoprire calette nascoste difficili da raggiungere via terra. Scriveteci – vi consiglieremo un noleggio di fiducia e vi aiuteremo con la prenotazione." },
+        setnica: { naslov: "Passeggiata sul mare", tekst: "Il lungomare attraversa il centro di Malinska, passa accanto al porto e prosegue nella pineta lungo la costa. È ideale per una corsetta al mattino, una passeggiata pomeridiana con i bambini o un'uscita serale per un gelato e una cena in uno dei ristoranti sul mare. La sera, quando si accendono le luci del porto, Malinska è più bella che mai." },
       },
     },
   },
@@ -218,16 +218,16 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     dozivljaji: {
       naslov: "Élmények",
-      uvod: "Malinska több mint szállás. Íme ajánlataink a strand és a vacsora közötti napokra.",
+      uvod: "Malinska nem csupán egy hely, ahol aludni lehet. Itt lassabban telnek a napok – reggeli kávé a tenger mellett, fürdés az öblökben, vacsora naplementekor. Összegyűjtöttük, amit mi magunk is a legjobban szeretünk, minden másról pedig kérdezzenek bátran.",
       metaOpis: "Kostanjevec bor, tenger és strandok, hajókirándulás és tengerparti sétány Malinskában, Krk szigetén.",
       gumbVinarija: "Látogasson el a pincészetbe",
       gumbBrod: "Kérdezzen minket",
       gumbBrodUrl: "A bérbeadó oldala",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Feltörekvő családi pincészet Podravina és a Kalnik-hegység határán. Graševina, sauvignon, rizling és hagyományos eljárással készült pezsgők – friss, könnyű borok tengerparti nyári estékre. Szívesen ajánlunk bort az itt-tartózkodásukhoz." },
-        more: { naslov: "Tenger és strandok", tekst: "A kavicsos öblök és a fenyők árnyékolta strandok néhány percre vannak az ajtótól." },
-        brod: { naslov: "Hajóbérlés", tekst: "Fedezzék fel Krk rejtett öbleit a tenger felől. Malinskában motorcsónakot vagy kisebb hajót bérelhetnek, jogosítvánnyal vagy anélkül, fél vagy egész napra. Keressenek minket – ajánlunk megbízható bérbeadót, és segítünk a foglalásban." },
-        setnica: { naslov: "Tengerparti sétány", tekst: "A parti ösvény a kikötőtől a közeli öblökig vezet — ideális reggeli sétához vagy futáshoz." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Családi pincészetünk a Kalnik lejtőin, Podravina és a Kalnik-hegység határán található. A szőlők fiatalok, a cél pedig az első naptól ugyanaz: modern, könnyű és elegáns borok, amelyeket öröm inni. A graševina, a sauvignon és a rizling friss és gyümölcsös, pezsgőinket pedig hagyományos eljárással, palackban történő második erjesztéssel készítjük. Apartmanjukban egy üveg borunk várja Önöket, és szívesen ajánlunk bort egy különleges vacsorához is." },
+        more: { naslov: "Tenger és strandok", tekst: "Malinska a kristálytiszta tengeréről és a fenyők árnyékában fekvő strandjairól ismert. A tenger gyalog is elérhető, a part mentén pedig kavicsos öblök, napozásra alkalmas kőlapok és sekély vizű, gyerekbarát strandok sorakoznak. A nyugodtabb fürdéshez a reggelt vagy a késő délutánt ajánljuk, amikor a legszebb a fény. Kérdezzenek a kedvenc öbleinkről – némelyiket csak akkor találja meg az ember, ha valaki megmutatja." },
+        brod: { naslov: "Hajóbérlés", tekst: "Krk szigete a tenger felől a legszebb. Malinskában motorcsónakot vagy kisebb hajót bérelhetnek, jogosítvánnyal vagy anélkül, fél vagy egész napra, és felfedezhetik a rejtett öblöket, amelyeket szárazföldön nehéz megközelíteni. Keressenek minket – ajánlunk megbízható bérbeadót, és segítünk a foglalásban." },
+        setnica: { naslov: "Tengerparti sétány", tekst: "A tengerparti sétány Malinska központján át, a kikötő mellett és a part menti fenyőerdőn keresztül vezet. Ideális reggeli futáshoz, délutáni sétához a gyerekekkel, vagy esti fagyizáshoz és vacsorához a tengerparti éttermek egyikében. Este, amikor felgyúlnak a kikötő fényei, Malinska a legszebb." },
       },
     },
   },
@@ -248,16 +248,16 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     dozivljaji: {
       naslov: "Atrakcje",
-      uvod: "Malinska to coś więcej niż nocleg. Oto nasze propozycje na dni między plażą a kolacją.",
+      uvod: "Malinska to coś więcej niż miejsce do spania. Tu dni płyną wolniej – poranna kawa nad morzem, kąpiel w zatoczkach, kolacja o zachodzie słońca. Wybraliśmy to, co sami kochamy najbardziej, a o całą resztę śmiało nas pytajcie.",
       metaOpis: "Wino Kostanjevec, morze i plaże, rejsy statkiem i promenada nad morzem w Malinskiej na wyspie Krk.",
       gumbVinarija: "Odwiedź winnicę",
       gumbBrod: "Zapytaj nas",
       gumbBrodUrl: "Strona wypożyczalni",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Rodzinna winnica w rozkwicie, na granicy Podrawiny i pasma Kalnik. Graševina, sauvignon, riesling i wina musujące metodą tradycyjną – świeże, lekkie wina na letnie wieczory nad morzem. Chętnie polecimy Wam wino na Wasz pobyt." },
-        more: { naslov: "Morze i plaże", tekst: "Kamieniste zatoczki i plaże w cieniu sosen są kilka minut od Waszych drzwi." },
-        brod: { naslov: "Wynajem łodzi", tekst: "Odkryjcie ukryte zatoczki Krku od strony morza. W Malinskiej możecie wynająć motorówkę lub małą łódź, z uprawnieniami lub bez, na pół dnia albo cały dzień. Odezwijcie się – polecimy sprawdzoną wypożyczalnię i pomożemy w rezerwacji." },
-        setnica: { naslov: "Promenada nad morzem", tekst: "Ścieżka wzdłuż wybrzeża prowadzi z portu do pobliskich zatoczek — idealna na poranny spacer lub bieg." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Nasza rodzinna winnica leży na zboczach Kalnika, na granicy Podrawiny i pasma Kalnik. Winorośle są młode, a cel od pierwszego dnia ten sam: nowoczesne, lekkie i eleganckie wina, które pije się z przyjemnością. Graševina, sauvignon i riesling są świeże i owocowe, a wina musujące robimy metodą tradycyjną, z drugą fermentacją w butelce. Butelkę naszego wina znajdziecie w swoim apartamencie, a chętnie polecimy Wam też wino na wyjątkową kolację." },
+        more: { naslov: "Morze i plaże", tekst: "Malinska słynie z przejrzystego morza i plaż w cieniu sosen. Nad morze dojdziecie pieszo, a wzdłuż brzegu ciągną się kamieniste zatoczki, płaskie skały do opalania i plaże przyjazne dzieciom, z płytkim wejściem do wody. Na spokojniejszą kąpiel polecamy poranek lub późne popołudnie, gdy światło jest najpiękniejsze. Zapytajcie nas o nasze ulubione zatoczki – niektóre odkrywa się dopiero wtedy, gdy ktoś je pokaże." },
+        brod: { naslov: "Wynajem łodzi", tekst: "Wyspa Krk najpiękniej wygląda od strony morza. W Malinskiej możecie wynająć motorówkę lub małą łódź, z uprawnieniami lub bez, na pół dnia albo cały dzień, i odwiedzić ukryte zatoczki, do których trudno dotrzeć lądem. Odezwijcie się – polecimy sprawdzoną wypożyczalnię i pomożemy w rezerwacji." },
+        setnica: { naslov: "Promenada nad morzem", tekst: "Promenada nad morzem prowadzi przez centrum Malinskiej, obok portu i przez sosnowy las wzdłuż brzegu. Jest idealna na poranny jogging, popołudniowy spacer z dziećmi albo wieczorne wyjście na lody i kolację w jednej z restauracji nad morzem. Wieczorem, gdy w porcie zapalają się światła, Malinska jest najpiękniejsza." },
       },
     },
   },
@@ -278,16 +278,16 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     dozivljaji: {
       naslov: "Zážitky",
-      uvod: "Malinska není jen ubytování. Tady jsou naše tipy na dny mezi pláží a večeří.",
+      uvod: "Malinska není jen místo na přespání. Dny tu plynou pomaleji – ranní káva u moře, koupání v zátokách, večeře při západu slunce. Vybrali jsme to, co sami máme nejraději, a na všechno ostatní se nás klidně zeptejte.",
       metaOpis: "Víno Kostanjevec, moře a pláže, výlety lodí a promenáda u moře v Malinske na ostrově Krk.",
       gumbVinarija: "Navštivte vinařství",
       gumbBrod: "Zeptejte se nás",
       gumbBrodUrl: "Stránka půjčovny",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Rodinné vinařství na vzestupu, na pomezí Podráviny a pohoří Kalnik. Graševina, sauvignon, ryzlink a šumivá vína klasickou metodou – svěží, lehká vína na letní večery u moře. Rádi vám doporučíme víno pro váš pobyt." },
-        more: { naslov: "Moře a pláže", tekst: "Oblázkové zátoky a pláže ve stínu borovic jsou jen pár minut od vašich dveří." },
-        brod: { naslov: "Pronájem lodi", tekst: "Objevte skryté zátoky Krku z moře. V Malinské si můžete pronajmout motorový člun nebo menší loďku, s průkazem i bez něj, na půl dne nebo na celý den. Ozvěte se nám – doporučíme vám ověřenou půjčovnu a pomůžeme s rezervací." },
-        setnica: { naslov: "Promenáda u moře", tekst: "Pobřežní stezka vede z přístavu k okolním zátokám — ideální na ranní procházku nebo běh." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Naše rodinné vinařství leží na svazích Kalniku, na pomezí Podráviny a pohoří Kalnik. Vinice jsou mladé a cíl je od prvního dne stejný: moderní, lehká a elegantní vína, která se pijí s potěšením. Graševina, sauvignon a ryzlink jsou svěží a ovocné, šumivá vína vyrábíme klasickou metodou s druhým kvašením v lahvi. Láhev našeho vína najdete ve svém apartmánu a rádi vám doporučíme i víno ke slavnostní večeři." },
+        more: { naslov: "Moře a pláže", tekst: "Malinska je známá čistým mořem a plážemi ve stínu borovic. K moři dojdete pěšky a podél pobřeží se střídají oblázkové zátoky, kamenné plotny na opalování a pláže vhodné pro děti s pozvolným vstupem do moře. Na klidnější koupání doporučujeme ráno nebo pozdní odpoledne, kdy je světlo nejkrásnější. Zeptejte se nás na naše oblíbené zátoky – některé najdete, jen když vám je někdo ukáže." },
+        brod: { naslov: "Pronájem lodi", tekst: "Ostrov Krk je nejkrásnější z moře. V Malinské si můžete pronajmout motorový člun nebo menší loďku, s průkazem i bez něj, na půl dne nebo na celý den, a objevit skryté zátoky, kam se po souši dostanete jen těžko. Ozvěte se nám – doporučíme vám ověřenou půjčovnu a pomůžeme s rezervací." },
+        setnica: { naslov: "Promenáda u moře", tekst: "Promenáda u moře vede centrem Malinské, kolem přístavu a borovým lesem podél pobřeží. Je ideální na ranní běh, odpolední procházku s dětmi nebo večerní zmrzlinu a večeři v některé z restaurací u moře. Večer, když se v přístavu rozsvítí světla, je Malinska nejkrásnější." },
       },
     },
   },
@@ -308,16 +308,16 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     dozivljaji: {
       naslov: "Zážitky",
-      uvod: "Malinska nie je len ubytovanie. Tu sú naše tipy na dni medzi plážou a večerou.",
+      uvod: "Malinska nie je len miesto na prespanie. Dni tu plynú pomalšie – ranná káva pri mori, kúpanie v zátokách, večera pri západe slnka. Vybrali sme to, čo sami máme najradšej, a na všetko ostatné sa nás pokojne opýtajte.",
       metaOpis: "Víno Kostanjevec, more a pláže, výlety loďou a promenáda pri mori v Malinske na ostrove Krk.",
       gumbVinarija: "Navštívte vinárstvo",
       gumbBrod: "Opýtajte sa nás",
       gumbBrodUrl: "Stránka požičovne",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Rodinné vinárstvo na vzostupe, na pomedzí Podráviny a pohoria Kalnik. Graševina, sauvignon, rizling a šumivé vína klasickou metódou – svieže, ľahké vína na letné večery pri mori. Radi vám odporučíme víno pre váš pobyt." },
-        more: { naslov: "More a pláže", tekst: "Kamienkové zátoky a pláže v tieni borovíc sú len pár minút od vašich dverí." },
-        brod: { naslov: "Prenájom lode", tekst: "Objavte skryté zátoky Krku z mora. V Malinskej si môžete prenajať motorový čln alebo menšiu loďku, s preukazom aj bez neho, na pol dňa alebo celý deň. Ozvite sa nám – odporučíme vám overenú požičovňu a pomôžeme s rezerváciou." },
-        setnica: { naslov: "Promenáda pri mori", tekst: "Pobrežný chodník vedie z prístavu k okolitým zátokám — ideálny na rannú prechádzku alebo beh." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Naše rodinné vinárstvo leží na svahoch Kalnika, na pomedzí Podráviny a pohoria Kalnik. Vinice sú mladé a cieľ je od prvého dňa rovnaký: moderné, ľahké a elegantné vína, ktoré sa pijú s pôžitkom. Graševina, sauvignon a rizling sú svieže a ovocné, šumivé vína vyrábame klasickou metódou s druhým kvasením vo fľaši. Fľašu nášho vína nájdete vo svojom apartmáne a radi vám odporučíme aj víno na slávnostnú večeru." },
+        more: { naslov: "More a pláže", tekst: "Malinska je známa čistým morom a plážami v tieni borovíc. K moru dôjdete pešo a pozdĺž pobrežia sa striedajú kamienkové zátoky, kamenné platne na opaľovanie a pláže vhodné pre deti s pozvoľným vstupom do mora. Na pokojnejšie kúpanie odporúčame ráno alebo neskoré popoludnie, keď je svetlo najkrajšie. Opýtajte sa nás na naše obľúbené zátoky – niektoré nájdete, len keď vám ich niekto ukáže." },
+        brod: { naslov: "Prenájom lode", tekst: "Ostrov Krk je najkrajší z mora. V Malinskej si môžete prenajať motorový čln alebo menšiu loďku, s preukazom aj bez neho, na pol dňa alebo celý deň, a objaviť skryté zátoky, kam sa po súši dostanete len ťažko. Ozvite sa nám – odporučíme vám overenú požičovňu a pomôžeme s rezerváciou." },
+        setnica: { naslov: "Promenáda pri mori", tekst: "Promenáda pri mori vedie centrom Malinskej, popri prístave a borovým lesom pozdĺž pobrežia. Je ideálna na ranný beh, popoludňajšiu prechádzku s deťmi alebo večerný výlet na zmrzlinu a večeru v niektorej z reštaurácií pri mori. Večer, keď sa v prístave rozsvietia svetlá, je Malinska najkrajšia." },
       },
     },
   },
