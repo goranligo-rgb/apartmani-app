@@ -239,12 +239,9 @@ export async function potvrdiNaplatu(
 
   const noviOstatak = Math.max(ukupnoRezervacije - novoPlaceno, 0);
 
-  const noviStatus =
-    noviOstatak <= 0
-      ? "PLACENO"
-      : placanje.tip === "POTVRDA_REZERVACIJE"
-        ? "POTVRDENO"
-        : "CEKA_OSTATAK";
+  // Jednako za sve tipove plaćanja (i POTVRDA_REZERVACIJE): ostatak > 0 →
+  // CEKA_OSTATAK, sve plaćeno → PLACENO.
+  const noviStatus = noviOstatak <= 0 ? "PLACENO" : "CEKA_OSTATAK";
 
   const objekt = placanje.rezervacija.jedinica.objekt;
 

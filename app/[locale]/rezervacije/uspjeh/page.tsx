@@ -244,7 +244,9 @@ async function obradiPlacanjeAkoTreba(placanjeId: string, sessionId?: string) {
         iznosPlaceno: novoPlaceno,
         iznosOstatka: noviOstatak,
         placenoKarticom: true,
-        status: noviOstatak <= 0 ? "PLACENO" : "POTVRDENO",
+        // Akontacija plaćena, ostatak > 0 → CEKA_OSTATAK (isto kao admin i
+        // potvrdaNaplate); sve plaćeno → PLACENO.
+        status: noviOstatak <= 0 ? "PLACENO" : "CEKA_OSTATAK",
       },
     });
 
