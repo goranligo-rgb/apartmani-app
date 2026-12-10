@@ -72,8 +72,7 @@ export interface MailTekstovi {
     labelPreostalo: string;
     potvrdjenoNaslov: string;
     potvrdjenoText: (placeno: boolean) => string;
-    racunOtvoriText: string;
-    racunOtvoriLink: string;
+    racunUPrivitku: (brojRacuna: string) => string;
     zavrsetak: string;
   };
 

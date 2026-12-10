@@ -99,8 +99,7 @@ export const hr: MailTekstovi = {
       placeno
         ? "Rezervacija je potvrđena i u potpunosti plaćena."
         : "Rezervacija je potvrđena. Ostatak iznosa potrebno je platiti prema dogovorenim uvjetima.",
-    racunOtvoriText: "Račun možete otvoriti ovdje:",
-    racunOtvoriLink: "Otvori račun",
+    racunUPrivitku: (brojRacuna) => `Račun ${brojRacuna} šaljemo vam u privitku ovog e-maila (PDF).`,
     zavrsetak: "Lijep pozdrav,<br/><strong>Malinska Stay</strong>",
   },
 

@@ -95,8 +95,7 @@ export const en: MailTekstovi = {
       placeno
         ? "The reservation is confirmed and fully paid."
         : "The reservation is confirmed. The remaining amount must be paid according to the agreed terms.",
-    racunOtvoriText: "You can open your invoice here:",
-    racunOtvoriLink: "Open invoice",
+    racunUPrivitku: (brojRacuna) => `Your invoice ${brojRacuna} is attached to this email (PDF).`,
     zavrsetak: "Kind regards,<br/><strong>Malinska Stay</strong>",
   },
 

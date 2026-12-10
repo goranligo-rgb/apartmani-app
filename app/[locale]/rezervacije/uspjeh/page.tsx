@@ -1,4 +1,4 @@
-import { racunPdfSignedUrl } from "@/lib/racun-pdf";
+import { preuzmiRacunPdf } from "@/lib/racun-pdf";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
@@ -341,9 +341,18 @@ async function obradiPlacanjeAkoTreba(placanjeId: string, sessionId?: string) {
   });
 
   const gost = r.gost;
-  // Bucket "racuni" je privatan — u mail ide potpisani link (30 dana).
-  const pdfLink =
-    (await racunPdfSignedUrl(racun?.pdfUrl, 60 * 60 * 24 * 30)) || "";
+  // Račun ide kao PRIVITAK (PDF), ne kao link: bucket "racuni" je privatan,
+  // a potpisani link bi istekao. Ako PDF nije dostupan, mail se svejedno
+  // šalje (potvrda plaćanja), samo bez privitka — admin ga može poslati
+  // ponovno gumbom "Ponovno pošalji račun".
+  let racunPdf: Buffer | null = null;
+  if (racun?.pdfUrl) {
+    try {
+      racunPdf = await preuzmiRacunPdf(racun.pdfUrl);
+    } catch (err) {
+      console.error("USPJEH: PDF racuna nije preuzet za privitak", err);
+    }
+  }
 
   if (gost?.email) {
     const jezik = odaberiJezikMaila(rezerviraniJezik(gost));
@@ -382,11 +391,10 @@ async function obradiPlacanjeAkoTreba(placanjeId: string, sessionId?: string) {
       ${t.potvrdjenoText(placeno)}
     </div>
 
-    ${pdfLink
+    ${racunPdf && racun
             ? `
           <div style="margin-top:22px; padding:16px; background:#fff6e2; border:1px solid #c79a57; color:#7a5a22;">
-            ${t.racunOtvoriText}<br/>
-            <a href="${pdfLink}" style="color:#7a5a22; font-weight:bold;">${t.racunOtvoriLink}</a>
+            ${t.racunUPrivitku(racun.brojRacuna)}
           </div>
         `
             : ""
@@ -397,6 +405,13 @@ async function obradiPlacanjeAkoTreba(placanjeId: string, sessionId?: string) {
     </p>
   `,
       }),
+      ...(racunPdf && racun
+        ? {
+            attachments: [
+              { filename: `${racun.brojRacuna}.pdf`, content: racunPdf },
+            ],
+          }
+        : {}),
     });
 
     try {
