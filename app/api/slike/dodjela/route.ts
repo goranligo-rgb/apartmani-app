@@ -1,3 +1,4 @@
+import { revalidateObjekti } from "@/lib/revalidate-objekti";
 import { adminSessionOk } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -44,6 +45,7 @@ export async function POST(req: Request) {
         data: { aktivna: checked },
       });
 
+      revalidateObjekti();
       return NextResponse.json({ ok: true });
     }
 
@@ -86,6 +88,7 @@ export async function POST(req: Request) {
         });
       }
 
+      revalidateObjekti();
       return NextResponse.json({ ok: true });
     }
 
@@ -133,6 +136,7 @@ export async function POST(req: Request) {
         });
       }
 
+      revalidateObjekti();
       return NextResponse.json({ ok: true });
     }
 
@@ -175,6 +179,7 @@ export async function POST(req: Request) {
         });
       }
 
+      revalidateObjekti();
       return NextResponse.json({ ok: true });
     }
 

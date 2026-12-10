@@ -50,7 +50,9 @@ export async function generateMetadata({
   return buildObjectMetadata(SLUG, locale as Locale);
 }
 
-export const dynamic = "force-dynamic";
+// ISR: slike/oprema iz baze; nakon promjene slika revalidateObjekti()
+// (lib/revalidate-objekti.ts) ih osvježi odmah.
+export const revalidate = 3600;
 
 export default async function MartyPage({
   params,

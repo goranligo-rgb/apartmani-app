@@ -1,3 +1,4 @@
+import { revalidateObjekti } from "@/lib/revalidate-objekti";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { adminSessionOk } from "@/lib/admin-auth";
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
       )
     );
 
+    revalidateObjekti();
     return NextResponse.json({ ok: true, count: poredani.length });
   } catch (err) {
     console.error("REDOSLIJED SLIKE ERROR:", err);

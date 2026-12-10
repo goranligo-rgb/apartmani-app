@@ -1,6 +1,7 @@
 "use server";
 
 import { adminSessionOk } from "@/lib/admin-auth";
+import { revalidateObjekti } from "@/lib/revalidate-objekti";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 
@@ -31,6 +32,9 @@ export async function spremiOpremuJedinice(formData: FormData) {
       })),
     });
   }
+
+  // Oprema se prikazuje na (ISR) stranicama objekata.
+  revalidateObjekti();
 
   redirect(`/admin/jedinice/oprema?jedinicaId=${jedinicaId}&saved=1`);
 }

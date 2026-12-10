@@ -1,3 +1,4 @@
+import { revalidateObjekti } from "@/lib/revalidate-objekti";
 import { adminSessionOk } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -70,6 +71,7 @@ export async function PATCH(req: Request, { params }: Params) {
     data,
   });
 
+  revalidateObjekti();
   return NextResponse.json(slika);
 }
 
@@ -84,5 +86,6 @@ export async function DELETE(_req: Request, { params }: Params) {
     where: { id },
   });
 
+  revalidateObjekti();
   return NextResponse.json({ ok: true });
 }

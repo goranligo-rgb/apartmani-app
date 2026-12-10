@@ -1,3 +1,4 @@
+import { revalidateObjekti } from "@/lib/revalidate-objekti";
 import { adminSessionOk } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -108,6 +109,7 @@ export async function POST(req: Request) {
       spremljene.push(slika);
     }
 
+    revalidateObjekti();
     return NextResponse.json(spremljene);
   } catch (err) {
     console.error("UPLOAD SLIKE ERROR:", err);
