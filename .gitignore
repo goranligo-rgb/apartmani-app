@@ -55,3 +55,4 @@ docs/
 
 # lokalni pregledi/izvjestaji (Excel) - ne u repo
 /pravila/*.xlsx
+/pravila/backup-*.json
