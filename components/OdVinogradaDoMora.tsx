@@ -1,0 +1,41 @@
+import Image from "next/image";
+import { Link } from "@/i18n/navigation";
+import { FOTO, PRIKAZI_TODO, tekstZa } from "@/config/vino-dozivljaji";
+
+// Početna: sekcija "Od vinograda do mora" (sadržaj u config/vino-dozivljaji.ts).
+export default function OdVinogradaDoMora({ locale }: { locale: string }) {
+  const t = tekstZa(locale).sekcija;
+
+  return (
+    <section className="bg-white">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-16 md:py-24 lg:grid-cols-2 lg:gap-16">
+        <div className="grid grid-cols-5 gap-4">
+          <div className="relative col-span-3 aspect-[3/4] overflow-hidden">
+            <Image src={FOTO.vinograd} alt={t.naslov} fill sizes="(min-width: 1024px) 360px, 60vw" className="object-cover" />
+            {PRIKAZI_TODO && (
+              <span className="absolute left-2 top-2 bg-red-600 px-2 py-0.5 text-xs font-bold text-white">TODO: vinograd</span>
+            )}
+          </div>
+          <div className="relative col-span-2 mt-12 aspect-[3/5] overflow-hidden">
+            <Image src={FOTO.casa} alt="" fill sizes="(min-width: 1024px) 240px, 40vw" className="object-cover" />
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-3 text-sm font-bold uppercase tracking-[0.28em] text-[#9b7a4c]">{t.eyebrow}</p>
+          <h2 className="text-4xl font-bold text-[#2e2923] md:text-5xl">{t.naslov}</h2>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#6f665a]">
+            {t.tekst}
+            {PRIKAZI_TODO && <span className="ml-2 bg-red-600 px-1.5 text-xs font-bold text-white">TODO tekst</span>}
+          </p>
+          <Link
+            href="/dozivljaji#vino"
+            className="mt-8 inline-block border border-[#caa870] bg-[#c79a57] px-7 py-4 font-bold text-white transition hover:brightness-95"
+          >
+            {t.gumb}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}

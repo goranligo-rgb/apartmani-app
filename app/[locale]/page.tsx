@@ -5,6 +5,15 @@ import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import SiteHeader from "@/components/SiteHeader";
 import HeroSlideshow from "@/components/HeroSlideshow";
+import OdVinogradaDoMora from "@/components/OdVinogradaDoMora";
+import { prisma } from "@/lib/prisma";
+import { tekstZa } from "@/config/vino-dozivljaji";
+
+// ISR: kartice objekata čitaju najnižu cijenu iz cjenika.
+export const revalidate = 3600;
+
+// "od X € / noć" = najniža aktivna cijena noćenja u sezoni 2027.
+const SEZONA_CIJENA = 2027;
 
 const fallbackHeroImages = [
   "/images/hero1.webp",
@@ -14,10 +23,30 @@ const fallbackHeroImages = [
 ];
 
 const OBJEKTI_KEYS = [
-  { key: "houseArt", href: "/objekti/house-art" },
-  { key: "marty", href: "/objekti/marty" },
-  { key: "eva", href: "/objekti/eva" },
+  { key: "houseArt", href: "/objekti/house-art", naziv: "House Art" },
+  { key: "marty", href: "/objekti/marty", naziv: "Luxury Apartments Marty" },
+  { key: "eva", href: "/objekti/eva", naziv: "Apartments Eva" },
 ] as const;
+
+async function najnizeCijene(): Promise<Record<string, number | null>> {
+  const cijene = await prisma.cjenik.findMany({
+    where: {
+      aktivno: true,
+      datumOd: {
+        gte: new Date(Date.UTC(SEZONA_CIJENA, 0, 1)),
+        lt: new Date(Date.UTC(SEZONA_CIJENA + 1, 0, 1)),
+      },
+      jedinica: { objekt: { naziv: { in: OBJEKTI_KEYS.map((o) => o.naziv) } } },
+    },
+    select: { cijenaNocenja: true, jedinica: { select: { objekt: { select: { naziv: true } } } } },
+  });
+  return Object.fromEntries(
+    OBJEKTI_KEYS.map((o) => {
+      const c = cijene.filter((x) => x.jedinica.objekt.naziv === o.naziv).map((x) => x.cijenaNocenja);
+      return [o.key, c.length ? Math.round(Math.min(...c)) : null];
+    }),
+  );
+}
 
 export default async function HomePage({
   params,
@@ -35,6 +64,8 @@ export default async function HomePage({
   const heroImages = fallbackHeroImages;
   const t = await getTranslations("Home");
   const tFooter = await getTranslations("Footer");
+  const cijene = await najnizeCijene();
+  const tVino = tekstZa(locale);
 
   return (
     <main
@@ -173,13 +204,20 @@ export default async function HomePage({
                 {t(`objekti.${objekt.key}.opis`)}
               </p>
 
-              <div className="mt-7 font-bold text-[#9b6b12]">
-                {t("openObjekt")}
+              <div className="mt-7 flex items-end justify-between gap-3 border-t border-[#eadcc5] pt-5">
+                <span className="font-bold text-[#9b6b12]">{t("openObjekt")}</span>
+                {cijene[objekt.key] !== null && (
+                  <span className="text-right text-lg font-black text-[#2e2923]">
+                    {tVino.odCijena(cijene[objekt.key]!)}
+                  </span>
+                )}
               </div>
             </Link>
           ))}
         </div>
       </section>
+
+      <OdVinogradaDoMora locale={locale} />
 
       <footer className="border-t border-[#e4d6c0] bg-[#0b252b] px-6 py-10 text-center text-white">
         <div className="text-xl font-bold tracking-[0.18em]">
