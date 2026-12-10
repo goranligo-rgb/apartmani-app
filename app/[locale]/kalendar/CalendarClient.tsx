@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import { optimizabilnaSlika } from "@/lib/slike-url";
-import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
+import { kalendarTekst } from "@/config/kalendar-tekst";
+import { fontSerif } from "@/lib/font-serif";
 
 type CjenikItem = {
   datumOd: string;
@@ -81,6 +83,34 @@ const UI_COLORS = {
   bg: "#f6f1e8",
 };
 
+// Javni prikaz: prigušene boje (zauzeto nije jarko crveno), zlatni odabir.
+const JAVNO = {
+  slobodno: "#fffdf8",
+  slobodnoBorder: "#e9dfcf",
+  zauzeto: "#efe7e4",
+  zauzetoBorder: "#e4d8d3",
+  srafura:
+    "repeating-linear-gradient(135deg, rgba(140, 110, 102, 0.17) 0 1.5px, transparent 1.5px 7px)",
+  izvan: "#f2efea",
+  izvanBorder: "#ebe6df",
+  odabrano: "#c79a57",
+  raspon: "#f4e6cc",
+  rasponBorder: "#e6cc9c",
+};
+
+function dodajMjesec(ym: string, n: number) {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(y, m - 1 + n, 1);
+  return `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, "0")}`;
+}
+
+function nazivDana(locale: string) {
+  // 2024-01-01 je ponedjeljak.
+  return Array.from({ length: 7 }, (_, i) =>
+    new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: "short" }),
+  );
+}
+
 function parseIsoDate(value: string) {
   const [y, m, d] = value.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -113,7 +143,7 @@ function isToday(dayIso: string) {
   return d.getTime() === today.getTime();
 }
 
-function monthDays(monthIso: string, offset: number) {
+function monthDays(monthIso: string, offset: number, locale = "hr-HR") {
   const [y, m] = monthIso.split("-").map(Number);
   const first = new Date(y, m - 1 + offset, 1);
   const year = first.getFullYear();
@@ -128,7 +158,7 @@ function monthDays(monthIso: string, offset: number) {
   }
 
   return {
-    label: first.toLocaleDateString("hr-HR", {
+    label: first.toLocaleDateString(locale, {
       month: "long",
       year: "numeric",
     }),
@@ -272,10 +302,6 @@ function opisObjekta(objektNaziv: string) {
 }
 
 export default function CalendarClient({
-  days,
-  monthLabel,
-  prevMonth,
-  nextMonth,
   jedinice,
   dashboardSlike,
 }: {
@@ -290,8 +316,12 @@ export default function CalendarClient({
 
   const adminMode = searchParams.get("admin") === "1";
   const t = useTranslations("Kalendar");
-  const currentMonth =
-    searchParams.get("month") || new Date().toISOString().slice(0, 7);
+  const locale = useLocale();
+  const tk = kalendarTekst(locale);
+  const router = useRouter();
+  const dodir = useRef<number | null>(null);
+  const eur = (n: number) =>
+    new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
 
   const objekti = Array.from(new Set(jedinice.map((j) => j.objektNaziv)));
 
@@ -343,10 +373,32 @@ export default function CalendarClient({
 
   const heroFallback = getHeroImage(selectedObjekt);
 
+  // Bez ?month= kalendar se otvara na prvom mjesecu u kojem aktivna jedinica
+  // ima barem jedan slobodan dan s cijenom (isti kriterij kao klik na dan).
+  const mjesecIzUrl = searchParams.get("month");
+  const currentMonth = useMemo(() => {
+    if (mjesecIzUrl && /^\d{4}-\d{2}$/.test(mjesecIzUrl)) return mjesecIzUrl;
+    const danas = toIso(new Date());
+    if (!adminMode && aktivnaJedinica) {
+      const d = parseIsoDate(danas);
+      for (let i = 0; i < 730; i++, d.setDate(d.getDate() + 1)) {
+        const iso = toIso(d);
+        if (!isUnavailable(iso)) return iso.slice(0, 7);
+      }
+    }
+    return danas.slice(0, 7);
+    // isUnavailable ovisi samo o aktivnoj jedinici.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mjesecIzUrl, adminMode, aktivnaJedinica?.id]);
+
+  const prevMonth = dodajMjesec(currentMonth, -1);
+  const nextMonth = dodajMjesec(currentMonth, 1);
+
   const months = useMemo(
-    () => [monthDays(currentMonth, 0), monthDays(currentMonth, 1)],
-    [currentMonth]
+    () => [monthDays(currentMonth, 0, locale), monthDays(currentMonth, 1, locale)],
+    [currentMonth, locale]
   );
+  const daniUTjednu = useMemo(() => nazivDana(locale), [locale]);
 
   function hasMissingPriceOrBlockInRange(datumOd: string, datumDo: string) {
     if (!aktivnaJedinica) return true;
@@ -537,11 +589,11 @@ export default function CalendarClient({
   }
 
   function getNaziv(j: JedinicaItem) {
-    if (j.objektNaziv === "House Art") return "Cijela kuća";
+    if (j.objektNaziv === "House Art") return tk.cijelaKuca;
     if (j.objektNaziv === "Luxury Apartments Marty")
-      return `Apartman ${j.naziv.replace("Marty ", "")}`;
+      return `${tk.apartman} ${j.naziv.replace("Marty ", "")}`;
     if (j.objektNaziv === "Apartments Eva")
-      return `Apartman ${j.naziv.replace("Eva ", "")}`;
+      return `${tk.apartman} ${j.naziv.replace("Eva ", "")}`;
     return j.naziv;
   }
 
@@ -653,12 +705,41 @@ export default function CalendarClient({
     };
   }
 
+  // Javni izgled dana (samo boje — dostupnost odlučuju gornje funkcije).
+  function javniStil(o: {
+    price: number | null;
+    selected: boolean;
+    rub: boolean;
+    unavailable: boolean;
+    splitCheckout: boolean;
+  }): React.CSSProperties {
+    if (o.splitCheckout)
+      return { backgroundColor: JAVNO.slobodno, borderColor: JAVNO.slobodnoBorder, color: UI_COLORS.brown };
+    if (o.selected)
+      return o.rub
+        ? { backgroundColor: JAVNO.odabrano, borderColor: JAVNO.odabrano, color: "#ffffff" }
+        : { backgroundColor: JAVNO.raspon, borderColor: JAVNO.rasponBorder, color: "#7a5a22" };
+    if (o.unavailable && !o.price)
+      return { backgroundColor: JAVNO.izvan, borderColor: JAVNO.izvanBorder, color: "#b9b1a6" };
+    if (o.unavailable)
+      return {
+        backgroundColor: JAVNO.zauzeto,
+        backgroundImage: JAVNO.srafura,
+        borderColor: JAVNO.zauzetoBorder,
+        color: "#a3938d",
+      };
+    return { backgroundColor: JAVNO.slobodno, borderColor: JAVNO.slobodnoBorder, color: UI_COLORS.brown };
+  }
+
   const selectedAdminMode = adminRangeMode();
 
   const jediniceGridClass =
     selectedObjekt === "Luxury Apartments Marty"
       ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
       : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3";
+
+  const kartica =
+    "rounded-2xl border border-[#efe6d8] bg-white p-5 shadow-[0_8px_30px_rgba(46,41,35,0.06)] md:p-6";
 
   return (
     <main
@@ -716,16 +797,15 @@ export default function CalendarClient({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.32em] text-[#d6b36a]">
-                  Malinska · Otok Krk
+                  {tk.eyebrow}
                 </p>
 
                 <h1 className="mt-4 text-5xl font-black leading-none md:text-7xl">
-                  Dostupnost
+                  {tk.naslov}
                 </h1>
 
                 <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/90 md:text-lg">
-                  Odaberite objekt, smještajnu jedinicu i provjerite slobodne
-                  termine za vaš boravak.
+                  {tk.uvod}
                 </p>
               </div>
 
@@ -733,23 +813,24 @@ export default function CalendarClient({
                 href={adminMode ? "/admin" : "/"}
                 className="cursor-pointer border border-white/40 bg-white/10 px-4 py-3 text-sm font-black text-white backdrop-blur transition hover:bg-white/20"
               >
-                {adminMode ? "← Admin" : "← Početna"}
+                {adminMode ? "← Admin" : tk.natrag}
               </Link>
             </div>
 
             <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
               <div className="max-w-2xl border border-white/25 bg-black/35 p-5 backdrop-blur">
                 <div className="text-xs font-black uppercase tracking-[0.25em] text-[#d6b36a]">
-                  Odabrani objekt
+                  {tk.odabraniObjekt}
                 </div>
 
                 <div className="mt-2 text-3xl font-black">{selectedObjekt}</div>
 
                 <div className="mt-1 text-base text-white/80">
-                  {opisObjekta(selectedObjekt)}
+                  {adminMode ? opisObjekta(selectedObjekt) : tk.opis[selectedObjekt as keyof typeof tk.opis] ?? opisObjekta(selectedObjekt)}
                 </div>
               </div>
 
+              {adminMode && (
               <div className="flex flex-wrap gap-2 text-xs font-black">
                 <span style={legend(UI_COLORS.slobodno, "#5b21b6")}>
                   Slobodno
@@ -761,6 +842,7 @@ export default function CalendarClient({
                   Odabrano
                 </span>
               </div>
+              )}
             </div>
           </div>
         </section>
@@ -778,13 +860,13 @@ export default function CalendarClient({
           </div>
         )}
 
-        <section className="mb-5 border border-white/80 bg-white p-4 shadow-[0_10px_25px_rgba(0,0,0,0.06)]">
+        <section className={`mb-5 ${kartica}`}>
           <div className="mb-4">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9b7a4c]">
-              Objekti
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b7a4c]">
+              {tk.objekti}
             </p>
-            <h2 className="mt-1 text-2xl font-black text-[#2e2923]">
-              Odaberite objekt
+            <h2 className={`${fontSerif.className} mt-1 text-3xl text-[#2e2923]`}>
+              {tk.odaberiteObjekt}
             </h2>
           </div>
 
@@ -799,24 +881,24 @@ export default function CalendarClient({
                   setSelection(null);
                   setAdminSelection(null);
                 }}
-                className={`cursor-pointer border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(0,0,0,0.10)] ${o === selectedObjekt
-                  ? "border-[#c79a57] bg-[#c79a57] text-white"
-                  : "border-[#eadfcd] bg-[#fbf8f2] text-[#2e2923]"
+                className={`cursor-pointer rounded-xl border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(46,41,35,0.08)] ${o === selectedObjekt
+                  ? "border-[#c79a57] bg-[#c79a57] text-white shadow-[0_8px_20px_rgba(199,154,87,0.25)]"
+                  : "border-[#eee5d6] bg-[#fdfaf5] text-[#2e2923]"
                   }`}
               >
-                <div className="text-lg font-black">{o}</div>
-                <div className="mt-1 text-sm opacity-85">{opisObjekta(o)}</div>
+                <div className="text-lg font-bold">{o}</div>
+                <div className="mt-1 text-sm opacity-85">{adminMode ? opisObjekta(o) : tk.opis[o as keyof typeof tk.opis] ?? opisObjekta(o)}</div>
               </button>
             ))}
           </div>
         </section>
 
-        <section className="mb-5 border border-white/80 bg-white p-4 shadow-[0_10px_25px_rgba(0,0,0,0.06)]">
+        <section className={`mb-5 ${kartica}`}>
           <div className="mb-4">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9b7a4c]">
-              Jedinice
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b7a4c]">
+              {tk.jedinice}
             </p>
-            <h2 className="mt-1 text-2xl font-black text-[#2e2923]">
+            <h2 className={`${fontSerif.className} mt-1 text-3xl text-[#2e2923]`}>
               {selectedObjekt}
             </h2>
           </div>
@@ -831,20 +913,17 @@ export default function CalendarClient({
                   setSelection(null);
                   setAdminSelection(null);
                 }}
-                className={`cursor-pointer border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(0,0,0,0.10)] ${j.id === aktivnaJedinica?.id
-                  ? "border-[#0b252b] bg-[#0b252b] text-white"
-                  : "border-[#eadfcd] bg-[#fbf8f2] text-[#2e2923]"
+                className={`cursor-pointer rounded-xl border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(46,41,35,0.08)] ${j.id === aktivnaJedinica?.id
+                  ? "border-[#0b252b] bg-[#0b252b] text-white shadow-[0_8px_20px_rgba(11,37,43,0.22)]"
+                  : "border-[#eee5d6] bg-[#fdfaf5] text-[#2e2923]"
                   }`}
               >
-                <div className="text-base font-black">{getNaziv(j)}</div>
+                <div className="text-base font-bold">{getNaziv(j)}</div>
 
-                <div className="mt-3 space-y-1 text-xs font-bold opacity-90">
-                  <div>
-                    Kapacitet: {j.osnovniKapacitet}
-                    {j.dodatniKapacitet ? ` + ${j.dodatniKapacitet}` : ""} osoba
-                  </div>
-                  <div>Sobe: {j.brojSpavacihSoba ?? "-"}</div>
-                  <div>Kupaone: {j.brojKupaona ?? "-"}</div>
+                <div className="mt-3 space-y-1 text-xs opacity-90">
+                  <div>{tk.kapacitet(j.osnovniKapacitet, j.dodatniKapacitet)}</div>
+                  <div>{tk.sobe}: {j.brojSpavacihSoba ?? "-"}</div>
+                  <div>{tk.kupaone}: {j.brojKupaona ?? "-"}</div>
                 </div>
               </button>
             ))}
@@ -891,57 +970,71 @@ export default function CalendarClient({
           </div>
         )}
 
-        <div id="kalendar" className="scroll-mt-6 grid gap-4 xl:grid-cols-2">
-          {months.map((month, monthIndex) => (
+        <div
+          id="kalendar"
+          className="scroll-mt-6 grid gap-5 lg:grid-cols-2"
+          onTouchStart={(e) => {
+            dodir.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (dodir.current === null) return;
+            const dx = e.changedTouches[0].clientX - dodir.current;
+            dodir.current = null;
+            if (Math.abs(dx) > 60) router.push(monthHref(dx < 0 ? nextMonth : prevMonth));
+          }}
+        >
+          {months.map((month, monthIndex) => {
+            const cijeliIzvanSezone =
+              !adminMode &&
+              month.days.every((d) => !d || !getPrice(d, aktivnaJedinica.cjenici));
+            const strelica =
+              "flex h-10 w-10 items-center justify-center rounded-full border border-[#e6dccb] bg-white text-lg text-[#7a5a22] transition hover:border-[#c79a57] hover:bg-[#fbf5ea]";
+            return (
             <div
               key={month.label}
-              className="border border-white/80 bg-white p-4 shadow-[0_10px_25px_rgba(0,0,0,0.06)]"
+              className={`${kartica} ${monthIndex === 1 ? "hidden lg:block" : ""}`}
             >
-              <div className="mb-4 grid grid-cols-[48px_1fr_48px] items-center">
+              <div className="mb-5 grid grid-cols-[40px_1fr_40px] items-center">
                 {monthIndex === 0 ? (
-                  <Link
-                    href={monthHref(prevMonth)}
-                    className="cursor-pointer border border-[#d8c8aa] bg-[#f8f3ea] px-2 py-2 text-center text-lg font-black text-[#7a5a22] transition hover:bg-[#fff6e2]"
-                  >
-                    ←
+                  <Link href={monthHref(prevMonth)} aria-label={tk.prethodni} className={strelica}>
+                    ‹
                   </Link>
                 ) : (
                   <div />
                 )}
 
-                <h2 className="text-center text-lg font-black uppercase tracking-wide text-[#2e2923]">
-                  {month.label}
-                </h2>
+                <div className="text-center">
+                  {cijeliIzvanSezone && (
+                    <span className="mb-1 inline-block rounded-full bg-[#f2efea] px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#9a9084]">
+                      {tk.izvanSezone}
+                    </span>
+                  )}
+                  <h2 className={`${fontSerif.className} text-3xl capitalize leading-tight text-[#2e2923]`}>
+                    {month.label}
+                  </h2>
+                </div>
 
-                {monthIndex === 1 ? (
-                  <Link
-                    href={monthHref(nextMonth)}
-                    className="cursor-pointer border border-[#d8c8aa] bg-[#f8f3ea] px-2 py-2 text-center text-lg font-black text-[#7a5a22] transition hover:bg-[#fff6e2]"
-                  >
-                    →
-                  </Link>
-                ) : (
-                  <div />
-                )}
+                <Link
+                  href={monthHref(nextMonth)}
+                  aria-label={tk.sljedeci}
+                  className={`${strelica} ${monthIndex === 0 ? "lg:invisible" : ""}`}
+                >
+                  ›
+                </Link>
               </div>
 
-              <div className="grid grid-cols-7 border-l border-t text-center text-xs font-black text-[#6f665a]">
-                {["Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned"].map((d) => (
-                  <div key={d} className="border-b border-r bg-[#f8f3ea] p-2">
+              <div className="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-[0.12em] text-[#a0927d]">
+                {daniUTjednu.map((d) => (
+                  <div key={d} className="py-1">
                     {d}
                   </div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 border-l">
+              <div className="grid grid-cols-7 gap-1.5">
                 {month.days.map((dayIso, idx) => {
                   if (!dayIso) {
-                    return (
-                      <div
-                        key={idx}
-                        className="min-h-[64px] border-b border-r bg-[#f7f1e8]"
-                      />
-                    );
+                    return <div key={idx} className="min-h-[52px] md:min-h-[62px]" />;
                   }
 
                   const booked = isDayOccupied(
@@ -990,6 +1083,11 @@ export default function CalendarClient({
                   const splitDirection: "checkout" | "checkin" =
                     checkout || blockCheckout ? "checkout" : "checkin";
 
+                  const rub =
+                    selected &&
+                    (dayIso === selection?.datumOd || dayIso === selection?.datumDo);
+                  const zauzetJavno = !adminMode && unavailable && !!price && !selected && !splitCheckout;
+
                   const title = adminMode
                     ? booked && !checkin
                       ? imeGosta(booked)
@@ -1009,34 +1107,39 @@ export default function CalendarClient({
                                   ? `Slobodno • €${price}`
                                   : "Nema cijene"
                     : booked && !checkin
-                      ? t("zauzeto")
-                      : checkout && price
-                        ? `Odlazak gosta • slobodno za novi ulazak • €${price}`
-                        : blockCheckout && !blocked && price
-                          ? `Odlazak iz drugog kalendara • slobodno za novi ulazak • €${price}`
-                          : checkin && price
-                            ? `Dolazak gosta • slobodno za odlazak prethodnog • €${price}`
-                            : blockCheckin && !isMiddleBlocked && price
-                              ? `Dolazak iz drugog kalendara • slobodno za odlazak prethodnog • €${price}`
-                              : unavailable
-                                ? t("zauzeto")
-                                : `Slobodno • €${price}`;
+                      ? tk.zauzeto
+                      : (checkout || (blockCheckout && !blocked)) && price
+                        ? `${tk.odlazakTip} • ${eur(price)}`
+                        : (checkin || (blockCheckin && !isMiddleBlocked)) && price
+                          ? `${tk.dolazakTip} • ${eur(price)}`
+                          : unavailable
+                            ? price
+                              ? tk.zauzeto
+                              : tk.izvanSezone
+                            : `${tk.slobodnoTip} • ${eur(price ?? 0)}`;
 
-                  const style = isPast
+                  const style: React.CSSProperties = isPast
                     ? {
-                      backgroundColor: "#f7f1e8",
-                      borderColor: "#eadfcd",
-                      color: "#f7f1e8",
+                      backgroundColor: "transparent",
+                      borderColor: "transparent",
+                      color: "transparent",
                     }
-                    : dayStyle({
-                      booked,
-                      blocked,
-                      price,
-                      selected,
-                      adminSelected,
-                      unavailable,
-                      splitCheckout,
-                    });
+                    : adminMode
+                      ? dayStyle({
+                        booked,
+                        blocked,
+                        price,
+                        selected,
+                        adminSelected,
+                        unavailable,
+                        splitCheckout,
+                      })
+                      : javniStil({ price, selected, rub, unavailable, splitCheckout });
+
+                  const slobodnaBoja = adminMode ? UI_COLORS.slobodno : JAVNO.slobodno;
+                  const zauzetaPozadina: React.CSSProperties = adminMode
+                    ? { backgroundColor: UI_COLORS.zauzeto }
+                    : { backgroundColor: JAVNO.zauzeto, backgroundImage: JAVNO.srafura };
 
                   return (
                     <button
@@ -1047,13 +1150,13 @@ export default function CalendarClient({
                         if (isPast) return;
                         handleClick(dayIso);
                       }}
-                      title={title}
-                      className="relative min-h-[64px] cursor-pointer overflow-hidden border-b border-r p-1 text-xs font-black transition hover:brightness-[0.98] disabled:cursor-not-allowed"
+                      title={isPast ? undefined : title}
+                      className="relative min-h-[52px] cursor-pointer overflow-hidden rounded-lg border p-1.5 text-xs transition enabled:hover:border-[#c79a57] disabled:cursor-not-allowed md:min-h-[62px]"
                       style={{
                         ...style,
                         ...(today && !isPast
                           ? {
-                            boxShadow: "inset 0 0 0 2px #c79a57",
+                            boxShadow: "inset 0 0 0 1.5px #c79a57",
                           }
                           : {}),
                       }}
@@ -1063,32 +1166,30 @@ export default function CalendarClient({
                           <span
                             className="absolute inset-0"
                             style={{
-                              backgroundColor:
-                                splitDirection === "checkin"
-                                  ? UI_COLORS.slobodno
-                                  : UI_COLORS.zauzeto,
+                              ...(splitDirection === "checkin"
+                                ? { backgroundColor: slobodnaBoja }
+                                : zauzetaPozadina),
                               clipPath: "polygon(0 0, 0 100%, 100% 0)",
                             }}
                           />
                           <span
                             className="absolute inset-0"
                             style={{
-                              backgroundColor:
-                                splitDirection === "checkin"
-                                  ? UI_COLORS.zauzeto
-                                  : UI_COLORS.slobodno,
+                              ...(splitDirection === "checkin"
+                                ? zauzetaPozadina
+                                : { backgroundColor: slobodnaBoja }),
                               clipPath: "polygon(100% 0, 100% 100%, 0 100%)",
                             }}
                           />
                         </>
                       )}
 
-                      <div className="relative z-10 flex h-full min-h-[56px] flex-col justify-between">
-                        <div className="text-left text-sm font-black">
-                          {!isPast ? dayIso.slice(-2) : ""}
+                      <div className="relative z-10 flex h-full min-h-[38px] flex-col justify-between md:min-h-[48px]">
+                        <div className={`text-left text-sm font-semibold md:text-[15px] ${zauzetJavno ? "line-through decoration-1" : ""}`}>
+                          {!isPast ? Number(dayIso.slice(-2)) : ""}
                         </div>
 
-                        <div className="text-right text-[10px] font-black leading-tight">
+                        <div className="text-right text-[10px] leading-tight md:text-[11px]">
                           {isPast
                             ? ""
                             : adminMode
@@ -1099,13 +1200,11 @@ export default function CalendarClient({
                                   : price
                                     ? `€${price}`
                                     : "-"
-                              : booked
-                                ? t("zauzeto")
-                                : unavailable
-                                  ? ""
-                                  : price
-                                    ? `€${price}`
-                                    : ""}
+                              : unavailable
+                                ? ""
+                                : price
+                                  ? <span className={rub ? "text-white" : "text-[#9b7a4c]"}>{eur(price)}</span>
+                                  : ""}
                         </div>
                       </div>
                     </button>
@@ -1113,32 +1212,58 @@ export default function CalendarClient({
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
+        {!adminMode && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 rounded-2xl px-2 py-3 text-sm text-[#6f665a]">
+            {[
+              { oznaka: tk.slobodno, stil: { backgroundColor: JAVNO.slobodno, borderColor: JAVNO.slobodnoBorder } },
+              { oznaka: tk.zauzeto, stil: { backgroundColor: JAVNO.zauzeto, backgroundImage: JAVNO.srafura, borderColor: JAVNO.zauzetoBorder } },
+              {
+                oznaka: tk.dolazakOdlazak,
+                stil: {
+                  backgroundImage: `linear-gradient(135deg, ${JAVNO.slobodno} 50%, transparent 50%), ${JAVNO.srafura}`,
+                  backgroundColor: JAVNO.zauzeto,
+                  borderColor: JAVNO.slobodnoBorder,
+                },
+              },
+              { oznaka: tk.izvanSezone, stil: { backgroundColor: JAVNO.izvan, borderColor: JAVNO.izvanBorder } },
+              { oznaka: tk.odabrano, stil: { backgroundColor: JAVNO.odabrano, borderColor: JAVNO.odabrano } },
+            ].map((l) => (
+              <span key={l.oznaka} className="flex items-center gap-2">
+                <span className="inline-block h-5 w-5 rounded-md border" style={l.stil} />
+                {l.oznaka}
+              </span>
+            ))}
+          </div>
+        )}
+
         {!adminMode && selection?.datumDo && (
-          <section className="mt-5 border border-[#e4d6c0] bg-white p-5 shadow-[0_12px_35px_rgba(0,0,0,0.08)]">
+          <section className={`mt-5 ${kartica}`}>
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
-                <div className="text-sm font-black uppercase tracking-[0.22em] text-[#9b7a4c]">
-                  Odabrani termin
+                <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b7a4c]">
+                  {tk.odabraniTermin}
                 </div>
 
-                <div className="mt-2 text-2xl font-black text-[#2e2923]">
-                  {selection.datumOd} — {selection.datumDo}
+                <div className={`${fontSerif.className} mt-2 text-3xl text-[#2e2923]`}>
+                  {parseIsoDate(selection.datumOd).toLocaleDateString(locale, { day: "numeric", month: "long" })} —{" "}
+                  {parseIsoDate(selection.datumDo).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })}
                 </div>
 
                 <div className="mt-2 text-sm text-[#6f665a]">
-                  Noći: {nightsBetween(selection.datumOd, selection.datumDo)} ·
-                  minimalni boravak: {selectedMinStay()} noći
+                  {tk.noci}: {nightsBetween(selection.datumOd, selection.datumDo)} ·{" "}
+                  {tk.minBoravak(selectedMinStay())}
                 </div>
               </div>
 
               <div className="text-left md:text-right">
-                <div className="text-sm font-bold text-[#6f665a]">Ukupno</div>
+                <div className="text-sm font-bold text-[#6f665a]">{tk.ukupno}</div>
 
                 <div className="text-4xl font-black text-[#2e2923]">
-                  € {totalPrice()}
+                  {eur(totalPrice())}
                 </div>
               </div>
             </div>
@@ -1146,13 +1271,13 @@ export default function CalendarClient({
             {canReserve() ? (
               <Link
                 href={`/rezervacije/nova?jedinicaId=${aktivnaJedinica.id}&datumOd=${selection.datumOd}&datumDo=${selection.datumDo}&iznosUkupno=${totalPrice()}`}
-                className="mt-5 inline-block cursor-pointer bg-[#c79a57] px-6 py-3 font-black text-white transition hover:brightness-95"
+                className="mt-5 inline-block cursor-pointer rounded-lg bg-[#c79a57] px-7 py-3 font-bold text-white transition hover:brightness-95"
               >
-                REZERVIRAJ
+                {tk.rezerviraj}
               </Link>
             ) : (
-              <div className="mt-5 inline-block bg-gray-300 px-6 py-3 font-black text-gray-600">
-                NEDOVOLJNO NOĆI
+              <div className="mt-5 inline-block rounded-lg bg-[#ece7df] px-7 py-3 font-bold text-[#8a8176]">
+                {tk.nedovoljnoNoci}
               </div>
             )}
           </section>
