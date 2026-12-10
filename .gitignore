@@ -52,3 +52,6 @@ next-env.d.ts
 
 # lokalni dokumenti (vodici, PDF-ovi) — ne u repo
 docs/
+
+# lokalni pregledi/izvjestaji (Excel) - ne u repo
+/pravila/
