@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import GalerijaSlika from "@/components/GalerijaSlika";
+import HeroSlideshow from "@/components/HeroSlideshow";
 import ObjectLocation from "@/components/ObjectLocation";
 import ObjectStructuredData from "@/components/ObjectStructuredData";
 import {
@@ -132,20 +133,12 @@ export default async function MartyPage({
       <ObjectStructuredData slug={SLUG} locale={locale as Locale} />
 
       <section className="relative h-[62vh] overflow-hidden bg-[#0b252b]">
-        {heroImages.length > 0 &&
-          heroImages.map((src, index) => (
-            <div
-              key={`${src}-${index}`}
-              className="absolute inset-0 bg-cover bg-center opacity-0"
-              style={{
-                backgroundImage: `url(${src})`,
-                animation: `heroFade ${heroImages.length * 6}s infinite`,
-                animationDelay: `${index * 6}s`,
-                willChange: "opacity, transform",
-                transform: "translateZ(0)",
-              }}
-            />
-          ))}
+        {heroImages.length > 0 && (
+          <HeroSlideshow
+            images={heroImages}
+            slideStyle={{ willChange: "opacity, transform", transform: "translateZ(0)" }}
+          />
+        )}
 
         <div className="absolute inset-0 bg-black/40" />
 

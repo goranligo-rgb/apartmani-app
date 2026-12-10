@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { optimizabilnaSlika } from "@/lib/slike-url";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -671,21 +673,37 @@ export default function CalendarClient({
               heroSlike.map((slika, index) => (
                 <div
                   key={`${selectedObjekt}-${slika.id}`}
-                  className="absolute inset-0 bg-cover bg-center hero-slide"
+                  className="absolute inset-0 hero-slide"
                   style={{
-                    backgroundImage: `url('${slika.url}')`,
                     animationDelay: `${index * 6}s`,
                   }}
-                />
+                >
+                  <Image
+                    src={slika.url}
+                    unoptimized={!optimizabilnaSlika(slika.url)}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1280px) 1280px, 100vw"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    className="object-cover object-center"
+                  />
+                </div>
               ))
             ) : (
               <div
                 key={selectedObjekt}
-                className="absolute inset-0 bg-cover bg-center hero-image"
-                style={{
-                  backgroundImage: `url('${heroFallback}')`,
-                }}
-              />
+                className="absolute inset-0 hero-image"
+              >
+                <Image
+                  src={heroFallback}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1280px) 1280px, 100vw"
+                  fetchPriority="high"
+                  className="object-cover object-center"
+                />
+              </div>
             )}
           </div>
 

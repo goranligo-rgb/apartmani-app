@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { optimizabilnaSlika } from "@/lib/slike-url";
 import { useEffect, useMemo, useState } from "react";
 
 type Slika = {
@@ -82,10 +84,14 @@ export default function GalerijaSlika({ slike }: { slike: Slika[] }) {
             onClick={() => setAktivniIndex(index)}
             className="group relative h-64 cursor-pointer overflow-hidden border border-[#e4d6c0] bg-white p-0 shadow-[0_12px_35px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(0,0,0,0.14)]"
           >
-            <img
+            <Image
               src={s.url}
+              unoptimized={!optimizabilnaSlika(s.url)}
               alt={`Slika objekta ${index + 1}`}
-              className="h-full w-full cursor-pointer object-cover transition duration-500 group-hover:scale-105"
+              fill
+              sizes="(min-width: 768px) 33vw, 100vw"
+              loading="lazy"
+              className="cursor-pointer object-cover transition duration-500 group-hover:scale-105"
             />
 
             <div className="absolute inset-0 bg-black/0 transition group-hover:bg-black/20" />
@@ -129,11 +135,15 @@ export default function GalerijaSlika({ slike }: { slike: Slika[] }) {
             </button>
           )}
 
-          <img
+          <Image
             src={aktivnaSlika.url}
+            unoptimized={!optimizabilnaSlika(aktivnaSlika.url)}
             alt={`Uvećana slika ${aktivniIndex + 1}`}
+            width={1920}
+            height={1280}
+            sizes="92vw"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[92vh] max-w-[92vw] cursor-default object-contain shadow-[0_30px_90px_rgba(0,0,0,0.55)]"
+            className="h-auto max-h-[92vh] w-auto max-w-[92vw] cursor-default object-contain shadow-[0_30px_90px_rgba(0,0,0,0.55)]"
           />
 
           {slike.length > 1 && (

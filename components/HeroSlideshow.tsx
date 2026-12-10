@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { optimizabilnaSlika } from "@/lib/slike-url";
 import { useEffect, useRef, useState } from "react";
 
 const SLIDE_S = 6;
@@ -8,9 +9,15 @@ const SLIDE_S = 6;
 // Hero slider početne. Prva slika ide kroz next/image s preloadom (LCP);
 // ostale se montiraju tek nakon window "load", a kašnjenje animacije im se
 // poravna s prvom slikom (getAnimations().currentTime) pa ritam ostaje isti
-// kao kad su sve 4 bile CSS pozadine od početka. Keyframe `heroFade` je
-// definiran u app/[locale]/page.tsx.
-export default function HeroSlideshow({ images }: { images: string[] }) {
+// kao kad su sve slike bile CSS pozadine od početka. Keyframe `heroFade`
+// definira stranica koja ga koristi (početna, objekti/*).
+export default function HeroSlideshow({
+  images,
+  slideStyle,
+}: {
+  images: string[];
+  slideStyle?: React.CSSProperties;
+}) {
   const prvaRef = useRef<HTMLDivElement>(null);
   const [pomakS, setPomakS] = useState<number | null>(null);
   const trajanje = images.length * SLIDE_S;
@@ -37,16 +44,18 @@ export default function HeroSlideshow({ images }: { images: string[] }) {
 
     return (
       <div
-        key={src}
+        key={`${src}-${index}`}
         ref={index === 0 ? prvaRef : undefined}
         className="absolute inset-0 opacity-0"
         style={{
+          ...slideStyle,
           animation: `heroFade ${trajanje}s infinite`,
           animationDelay: `${delay}s`,
         }}
       >
         <Image
           src={src}
+          unoptimized={!optimizabilnaSlika(src)}
           alt=""
           fill
           sizes="100vw"
