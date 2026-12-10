@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useState } from "react";
 import { useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { pretragaTekst } from "@/config/pretraga-tekst";
+import DatumPicker from "@/components/DatumPicker";
 
 // Kutija za pretragu termina: dolazak, odlazak, odrasli, djeca, objekt.
-// Šalje na /rezervacije/pretraga (dinamička stranica). Danas se čita samo
-// na klijentu, pa stranice koje je uključuju ostaju statične.
+// Šalje na /rezervacije/pretraga (dinamička stranica). Datumi se biraju u
+// DatumPicker (dostupnost s /api/dostupnost, učitava se tek na klijentu),
+// pa stranice koje je uključuju ostaju statične.
 
 export type PretragaVrijednosti = {
   od?: string;
@@ -23,18 +25,6 @@ const OBJEKTI = [
   { slug: "house-art", naziv: "House Art" },
 ] as const;
 
-function isoLokalno(d: Date) {
-  const m = `${d.getMonth() + 1}`.padStart(2, "0");
-  const dan = `${d.getDate()}`.padStart(2, "0");
-  return `${d.getFullYear()}-${m}-${dan}`;
-}
-
-function plusDana(iso: string, n: number) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return isoLokalno(new Date(y, m - 1, d + n));
-}
-
-const nista = () => () => {};
 
 export default function PretragaTermina({
   pocetno = {},
@@ -46,7 +36,6 @@ export default function PretragaTermina({
   const locale = useLocale();
   const t = pretragaTekst(locale);
   const router = useRouter();
-  const danas = useSyncExternalStore(nista, () => isoLokalno(new Date()), () => "");
 
   const [od, setOd] = useState(pocetno.od ?? "");
   const [doDatum, setDo] = useState(pocetno.do ?? "");
@@ -54,12 +43,10 @@ export default function PretragaTermina({
   const [djeca, setDjeca] = useState(pocetno.djeca ?? 0);
   const [objekt, setObjekt] = useState(pocetno.objekt ?? "");
   const [greska, setGreska] = useState("");
-
-  function promijeniOd(v: string) {
-    setOd(v);
-    setGreska("");
-    if (v && (!doDatum || doDatum <= v)) setDo(plusDana(v, 7));
-  }
+  const [picker, setPicker] = useState<"" | "od" | "do">("");
+  const zatvoriPicker = useCallback(() => setPicker(""), []);
+  const fmt = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   function posalji(e: React.FormEvent) {
     e.preventDefault();
@@ -87,32 +74,23 @@ export default function PretragaTermina({
           traka ? "sm:grid-cols-2 lg:grid-cols-[1fr_1fr_110px_110px_1.2fr_auto] lg:items-end" : "sm:grid-cols-2"
         }`}
       >
-        <label className="block">
+        <div className="block">
           <span className={oznaka}>{t.dolazak}</span>
-          <input
-            type="date"
-            required
-            value={od}
-            min={danas || undefined}
-            onChange={(e) => promijeniOd(e.target.value)}
-            className={polje}
-          />
-        </label>
+          <button type="button" onClick={() => setPicker("od")} className={`${polje} text-left ${od ? "" : "text-[#a0927d]"}`}>
+            {od ? fmt(od) : "—"}
+          </button>
+        </div>
 
-        <label className="block">
+        <div className="block">
           <span className={oznaka}>{t.odlazak}</span>
-          <input
-            type="date"
-            required
-            value={doDatum}
-            min={od ? plusDana(od, 1) : danas || undefined}
-            onChange={(e) => {
-              setDo(e.target.value);
-              setGreska("");
-            }}
-            className={polje}
-          />
-        </label>
+          <button
+            type="button"
+            onClick={() => setPicker(od ? "do" : "od")}
+            className={`${polje} text-left ${doDatum ? "" : "text-[#a0927d]"}`}
+          >
+            {doDatum ? fmt(doDatum) : "—"}
+          </button>
+        </div>
 
         <label className="block">
           <span className={oznaka}>{t.odrasli}</span>
@@ -164,6 +142,22 @@ export default function PretragaTermina({
             {greska}
           </p>
         )}
+
+        <DatumPicker
+          otvoren={!!picker}
+          objekt={objekt}
+          od={od}
+          doDatum={doDatum}
+          odlazakNaredan={picker === "do"}
+          locale={locale}
+          onZatvori={zatvoriPicker}
+          onOdabir={(a, b) => {
+            setOd(a);
+            setDo(b);
+            setGreska("");
+            setPicker("");
+          }}
+        />
 
         {!traka && (
           <Link
