@@ -1,3 +1,4 @@
+import { preuzmiRacunPdf } from "@/lib/racun-pdf";
 import { NextResponse } from "next/server";
 import { PDFDocument } from "pdf-lib";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -65,12 +66,12 @@ export async function POST(req: Request) {
   const datoteke = await Promise.all(
     zaSpajanje.map(async (racun) => {
       try {
-        const odgovor = await fetch(String(racun.pdfUrl), { cache: "no-store" });
-        if (!odgovor.ok) throw new Error(`HTTP ${odgovor.status}`);
+        // Bucket "racuni" je privatan — preuzimanje service keyem.
+        const bajtovi = await preuzmiRacunPdf(racun.pdfUrl);
 
         return {
           brojRacuna: racun.brojRacuna,
-          pdf: await PDFDocument.load(await odgovor.arrayBuffer()),
+          pdf: await PDFDocument.load(bajtovi),
         };
       } catch (err) {
         console.error(`Skupni ispis: PDF ${racun.brojRacuna} nije učitan:`, err);

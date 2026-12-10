@@ -1,3 +1,4 @@
+import { preuzmiRacunPdf } from "@/lib/racun-pdf";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { generateRacunPdf } from "@/lib/generateRacunPdf";
@@ -314,16 +315,8 @@ export async function potvrdiNaplatu(
     });
 
     if (pdfUrl) {
-      const pdfResponse = await fetch(pdfUrl);
-
-      if (!pdfResponse.ok) {
-        throw new Error(
-          `PDF račun nije moguće dohvatiti: ${pdfResponse.status}`
-        );
-      }
-
-      const arrayBuffer = await pdfResponse.arrayBuffer();
-      const fileBuffer = Buffer.from(arrayBuffer);
+      // Bucket "racuni" je privatan — preuzimanje service keyem.
+      const fileBuffer = await preuzmiRacunPdf(pdfUrl);
 
       const email =
         placanje.rezervacija.gost?.email || "goran.ligo@gmail.com";

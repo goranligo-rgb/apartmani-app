@@ -1,3 +1,4 @@
+import { racunPdfSignedUrl } from "@/lib/racun-pdf";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 
@@ -77,6 +78,8 @@ export default async function PlacanjeUspjehPage({
   const r = placanje.rezervacija;
   const gostIme = `${r.gost?.ime || "Gost"} ${r.gost?.prezime || ""}`.trim();
   const zadnjiRacun = r.racuni[0];
+  // Bucket "racuni" je privatan — gost dobiva potpisani link (1 h).
+  const racunLink = await racunPdfSignedUrl(zadnjiRacun?.pdfUrl, 60 * 60);
 
   return (
     <main className="min-h-screen bg-[#f4efe6] px-4 py-10">
@@ -112,10 +115,10 @@ export default async function PlacanjeUspjehPage({
           rezervaciji.
         </div>
 
-        {zadnjiRacun?.pdfUrl && (
+        {racunLink && (
           <div className="mt-5">
             <Link
-              href={zadnjiRacun.pdfUrl}
+              href={racunLink}
               target="_blank"
               className="inline-block bg-[#c79a57] px-6 py-3 font-black text-white"
             >

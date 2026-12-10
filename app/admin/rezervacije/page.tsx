@@ -720,7 +720,7 @@ export default async function AdminRezervacijePage({
                               <div key={racun.id}>
                                 {racun.pdfUrl ? (
                                   <Link
-                                    href={racun.pdfUrl}
+                                    href={`/admin/racuni/pdf/${racun.id}`}
                                     target="_blank"
                                     className="cursor-pointer text-xs font-black text-[#9b6b12] hover:text-[#2e2923]"
                                   >

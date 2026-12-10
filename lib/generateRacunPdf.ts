@@ -573,6 +573,8 @@ export async function generateRacunPdf(racun: any) {
     throw new Error("PDF račun nije spremljen.");
   }
 
+  // Bucket je privatan: ovaj URL je samo identifikator za Racun.pdfUrl
+  // (format isti kao prije). Čitanje/linkovi idu kroz lib/racun-pdf.ts.
   const { data } = supabase.storage
     .from("racuni")
     .getPublicUrl(storagePath);

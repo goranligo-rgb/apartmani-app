@@ -1,3 +1,4 @@
+import { preuzmiRacunPdf } from "@/lib/racun-pdf";
 import { prisma } from "@/lib/prisma";
 import { Resend } from "resend";
 import { dohvatiPrijevode, odaberiJezikMaila } from "@/lib/mailovi";
@@ -56,16 +57,17 @@ export async function posaljiRacunMail(
   // radio na Vercel-u jer PDF-ovi nisu static asseti — generiraju se
   // dinamički i pohranjuju u cloud storage. Ovaj pattern prati referentnu
   // implementaciju iz potvrdi-link/route.ts.
-  const pdfResponse = await fetch(racun.pdfUrl);
-  if (!pdfResponse.ok) {
+  // Bucket "racuni" je privatan — preuzimanje service keyem.
+  let fileBuffer: Buffer;
+  try {
+    fileBuffer = await preuzmiRacunPdf(racun.pdfUrl);
+  } catch (err) {
     return {
       ok: false,
-      error: `PDF račun nije dostupan: ${pdfResponse.status}`,
+      error: `PDF račun nije dostupan: ${err instanceof Error ? err.message : String(err)}`,
       status: 502,
     };
   }
-  const arrayBuffer = await pdfResponse.arrayBuffer();
-  const fileBuffer = Buffer.from(arrayBuffer);
 
   const jezik = odaberiJezikMaila(rezerviraniJezik(racun.rezervacija.gost));
   const t = dohvatiPrijevode(jezik).racunPonovnoPoslan;

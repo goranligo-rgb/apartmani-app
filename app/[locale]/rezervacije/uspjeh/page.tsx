@@ -1,3 +1,4 @@
+import { racunPdfSignedUrl } from "@/lib/racun-pdf";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
@@ -34,26 +35,6 @@ function formatDate(value?: Date | null) {
 
 function getMailFrom() {
   return process.env.MAIL_FROM || "Malinska Stay <rezervacije@malinska-stay.hr>";
-}
-
-async function getAppUrl() {
-  const postavke = await prisma.postavkeNaplate.findFirst({
-    orderBy: { createdAt: "asc" },
-  });
-
-  const raw =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    postavke?.appUrl ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
-    "http://localhost:3000";
-
-  const clean = raw.trim().replace(/\/$/, "");
-
-  if (clean.startsWith("http://") || clean.startsWith("https://")) {
-    return clean;
-  }
-
-  return `https://${clean}`;
 }
 
 function sanitizePrefix(value?: string | null) {
@@ -360,12 +341,9 @@ async function obradiPlacanjeAkoTreba(placanjeId: string, sessionId?: string) {
   });
 
   const gost = r.gost;
-  const baseUrl = await getAppUrl();
-  const pdfLink = racun?.pdfUrl
-    ? String(racun.pdfUrl).startsWith("http")
-      ? racun.pdfUrl
-      : `${baseUrl}${racun.pdfUrl}`
-    : "";
+  // Bucket "racuni" je privatan — u mail ide potpisani link (30 dana).
+  const pdfLink =
+    (await racunPdfSignedUrl(racun?.pdfUrl, 60 * 60 * 24 * 30)) || "";
 
   if (gost?.email) {
     const jezik = odaberiJezikMaila(rezerviraniJezik(gost));

@@ -2886,7 +2886,7 @@ export default async function RezervacijaDetaljPage({
                     <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 6 }}>
                       {racun.pdfUrl ? (
                         <Link
-                          href={racun.pdfUrl}
+                          href={`/admin/racuni/pdf/${racun.id}`}
                           target="_blank"
                           className="bo"
                           style={{ textDecoration: "none" }}
