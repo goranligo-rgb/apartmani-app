@@ -33,7 +33,7 @@ export type ObjektVino = "eva" | "marty" | "house-art";
 // Vino na stolu po objektu (null = još nije odabrano).
 export const VINA: Record<ObjektVino, { naziv: string | null }> = {
   "house-art": { naziv: "Brut Natur" },
-  marty: { naziv: "Sivi Pinot Premium" },
+  marty: { naziv: "Sauvignon Blanc" },
   eva: { naziv: "Cabernet Sauvignon Premium" },
 };
 
@@ -78,7 +78,7 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     naStolu: {
       naslov: "Na vašem stolu",
-      preporuka: { "house-art": "Pjenušac uz bazen, za početak ljetne večeri.", marty: "Uz zalazak sunca na terasi.", eva: "Uz večeru u vrtu." },
+      preporuka: { "house-art": "Pjenušac uz bazen, za početak ljetne večeri.", marty: "Svježe bijelo uz zalazak sunca na terasi.", eva: "Uz večeru u vrtu." },
       dobrodoslicaApartman: "U apartmanu vas čeka boca dobrodošlice.",
       dobrodoslicaKuca: "U kući vas čeka boca dobrodošlice.",
     },
@@ -88,7 +88,7 @@ export const TEKST: Record<Locale, Tekst> = {
       metaOpis: "Vino Kostanjevec, more i plaže, izlet brodom i šetnica uz more u Malinskoj na otoku Krku.",
       gumbVinarija: "Posjetite vinariju",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Obiteljska vinarija u uzletu, na granici Podravine i Kalničkog gorja. Graševina, sauvignon, sivi pinot i pjenušci proizvedeni klasičnom metodom – svježa, lagana vina za ljetne večeri uz more. Rado ćemo vam preporučiti vino za vaš boravak." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Obiteljska vinarija u uzletu, na granici Podravine i Kalničkog gorja. Graševina, sauvignon, rizling i pjenušci proizvedeni klasičnom metodom – svježa, lagana vina za ljetne večeri uz more. Rado ćemo vam preporučiti vino za vaš boravak." },
         more: { naslov: "More i plaže", tekst: "Šljunčane uvale i plaže s borovom hladovinom udaljene su nekoliko minuta od vaših vrata." },
         brod: { naslov: "Izlet brodom", tekst: "Cjelodnevni izlet do skrivenih uvala i susjednih otoka, uz kupanje i ručak na brodu." },
         setnica: { naslov: "Šetnica uz more", tekst: "Staza uz obalu vodi od luke do okolnih uvala — idealna za jutarnju šetnju ili trčanje." },
@@ -106,7 +106,7 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     naStolu: {
       naslov: "On your table",
-      preporuka: { "house-art": "Sparkling wine by the pool, to start a summer evening.", marty: "For the sunset on the terrace.", eva: "For dinner in the garden." },
+      preporuka: { "house-art": "Sparkling wine by the pool, to start a summer evening.", marty: "A fresh white for the sunset on the terrace.", eva: "For dinner in the garden." },
       dobrodoslicaApartman: "A welcome bottle awaits you in your apartment.",
       dobrodoslicaKuca: "A welcome bottle awaits you in the house.",
     },
@@ -116,7 +116,7 @@ export const TEKST: Record<Locale, Tekst> = {
       metaOpis: "Kostanjevec wine, sea and beaches, boat trips and the seaside promenade in Malinska on the island of Krk.",
       gumbVinarija: "Visit the winery",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "A family winery on the rise, where Podravina meets the Kalnik hills. Graševina, Sauvignon, Pinot Gris and sparkling wines made by the traditional method – fresh, light wines for summer evenings by the sea. We will gladly recommend a wine for your stay." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "A family winery on the rise, where Podravina meets the Kalnik hills. Graševina, Sauvignon, Riesling and sparkling wines made by the traditional method – fresh, light wines for summer evenings by the sea. We will gladly recommend a wine for your stay." },
         more: { naslov: "Sea and beaches", tekst: "Pebble coves and beaches shaded by pines are just a few minutes from your door." },
         brod: { naslov: "Boat trip", tekst: "A full-day trip to hidden coves and neighbouring islands, with swimming and lunch on board." },
         setnica: { naslov: "Seaside promenade", tekst: "The coastal path leads from the harbour to the nearby coves — perfect for a morning walk or run." },
@@ -134,7 +134,7 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     naStolu: {
       naslov: "Auf Ihrem Tisch",
-      preporuka: { "house-art": "Sekt am Pool, zum Auftakt eines Sommerabends.", marty: "Zum Sonnenuntergang auf der Terrasse.", eva: "Zum Abendessen im Garten." },
+      preporuka: { "house-art": "Sekt am Pool, zum Auftakt eines Sommerabends.", marty: "Ein frischer Weißer zum Sonnenuntergang auf der Terrasse.", eva: "Zum Abendessen im Garten." },
       dobrodoslicaApartman: "In Ihrem Apartment erwartet Sie eine Willkommensflasche.",
       dobrodoslicaKuca: "Im Haus erwartet Sie eine Willkommensflasche.",
     },
@@ -144,7 +144,7 @@ export const TEKST: Record<Locale, Tekst> = {
       metaOpis: "Kostanjevec-Wein, Meer und Strände, Bootsausflüge und die Uferpromenade in Malinska auf der Insel Krk.",
       gumbVinarija: "Weingut besuchen",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Ein aufstrebendes Familienweingut an der Grenze zwischen der Podravina und dem Kalnik-Gebirge. Graševina, Sauvignon, Grauburgunder und Schaumweine nach klassischer Methode – frische, leichte Weine für Sommerabende am Meer. Gerne empfehlen wir Ihnen einen Wein für Ihren Aufenthalt." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Ein aufstrebendes Familienweingut an der Grenze zwischen der Podravina und dem Kalnik-Gebirge. Graševina, Sauvignon, Riesling und Schaumweine nach klassischer Methode – frische, leichte Weine für Sommerabende am Meer. Gerne empfehlen wir Ihnen einen Wein für Ihren Aufenthalt." },
         more: { naslov: "Meer und Strände", tekst: "Kiesbuchten und Strände im Schatten der Pinien liegen nur wenige Minuten von Ihrer Tür entfernt." },
         brod: { naslov: "Bootsausflug", tekst: "Ein Tagesausflug zu versteckten Buchten und Nachbarinseln, mit Baden und Mittagessen an Bord." },
         setnica: { naslov: "Uferpromenade", tekst: "Der Küstenweg führt vom Hafen zu den nahen Buchten — ideal für einen Morgenspaziergang oder Lauf." },
@@ -162,7 +162,7 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     naStolu: {
       naslov: "Sulla vostra tavola",
-      preporuka: { "house-art": "Spumante a bordo piscina, per iniziare una sera d'estate.", marty: "Per il tramonto in terrazza.", eva: "Per la cena in giardino." },
+      preporuka: { "house-art": "Spumante a bordo piscina, per iniziare una sera d'estate.", marty: "Un bianco fresco per il tramonto in terrazza.", eva: "Per la cena in giardino." },
       dobrodoslicaApartman: "Nel vostro appartamento vi aspetta una bottiglia di benvenuto.",
       dobrodoslicaKuca: "In casa vi aspetta una bottiglia di benvenuto.",
     },
@@ -172,7 +172,7 @@ export const TEKST: Record<Locale, Tekst> = {
       metaOpis: "Vino Kostanjevec, mare e spiagge, gite in barca e la passeggiata sul mare a Malinska, sull'isola di Krk.",
       gumbVinarija: "Visitate la cantina",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Una cantina di famiglia in crescita, al confine tra la Podravina e i monti del Kalnik. Graševina, Sauvignon, Pinot grigio e spumanti metodo classico – vini freschi e leggeri per le sere d'estate al mare. Saremo felici di consigliarvi un vino per il vostro soggiorno." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Una cantina di famiglia in crescita, al confine tra la Podravina e i monti del Kalnik. Graševina, Sauvignon, Riesling e spumanti metodo classico – vini freschi e leggeri per le sere d'estate al mare. Saremo felici di consigliarvi un vino per il vostro soggiorno." },
         more: { naslov: "Mare e spiagge", tekst: "Calette di ciottoli e spiagge all'ombra dei pini sono a pochi minuti dalla vostra porta." },
         brod: { naslov: "Gita in barca", tekst: "Una gita di un giorno verso calette nascoste e isole vicine, con bagno e pranzo a bordo." },
         setnica: { naslov: "Passeggiata sul mare", tekst: "Il sentiero costiero porta dal porto alle calette vicine — ideale per una passeggiata o una corsa al mattino." },
@@ -190,7 +190,7 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     naStolu: {
       naslov: "Az Ön asztalán",
-      preporuka: { "house-art": "Pezsgő a medence mellett, a nyári este kezdetére.", marty: "A naplementéhez a teraszon.", eva: "A vacsorához a kertben." },
+      preporuka: { "house-art": "Pezsgő a medence mellett, a nyári este kezdetére.", marty: "Friss fehérbor a naplementéhez a teraszon.", eva: "A vacsorához a kertben." },
       dobrodoslicaApartman: "Az apartmanban üdvözlő palack várja Önöket.",
       dobrodoslicaKuca: "A házban üdvözlő palack várja Önöket.",
     },
@@ -200,7 +200,7 @@ export const TEKST: Record<Locale, Tekst> = {
       metaOpis: "Kostanjevec bor, tenger és strandok, hajókirándulás és tengerparti sétány Malinskában, Krk szigetén.",
       gumbVinarija: "Látogasson el a pincészetbe",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Feltörekvő családi pincészet Podravina és a Kalnik-hegység határán. Graševina, sauvignon, szürkebarát és hagyományos eljárással készült pezsgők – friss, könnyű borok tengerparti nyári estékre. Szívesen ajánlunk bort az itt-tartózkodásukhoz." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Feltörekvő családi pincészet Podravina és a Kalnik-hegység határán. Graševina, sauvignon, rizling és hagyományos eljárással készült pezsgők – friss, könnyű borok tengerparti nyári estékre. Szívesen ajánlunk bort az itt-tartózkodásukhoz." },
         more: { naslov: "Tenger és strandok", tekst: "A kavicsos öblök és a fenyők árnyékolta strandok néhány percre vannak az ajtótól." },
         brod: { naslov: "Hajókirándulás", tekst: "Egész napos kirándulás rejtett öblökhöz és a szomszédos szigetekre, fürdéssel és ebéddel a fedélzeten." },
         setnica: { naslov: "Tengerparti sétány", tekst: "A parti ösvény a kikötőtől a közeli öblökig vezet — ideális reggeli sétához vagy futáshoz." },
@@ -218,7 +218,7 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     naStolu: {
       naslov: "Na Waszym stole",
-      preporuka: { "house-art": "Wino musujące przy basenie, na początek letniego wieczoru.", marty: "Do zachodu słońca na tarasie.", eva: "Do kolacji w ogrodzie." },
+      preporuka: { "house-art": "Wino musujące przy basenie, na początek letniego wieczoru.", marty: "Świeże białe do zachodu słońca na tarasie.", eva: "Do kolacji w ogrodzie." },
       dobrodoslicaApartman: "W apartamencie czeka na Was butelka powitalna.",
       dobrodoslicaKuca: "W domu czeka na Was butelka powitalna.",
     },
@@ -228,7 +228,7 @@ export const TEKST: Record<Locale, Tekst> = {
       metaOpis: "Wino Kostanjevec, morze i plaże, rejsy statkiem i promenada nad morzem w Malinskiej na wyspie Krk.",
       gumbVinarija: "Odwiedź winnicę",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Rodzinna winnica w rozkwicie, na granicy Podrawiny i pasma Kalnik. Graševina, sauvignon, pinot gris i wina musujące metodą tradycyjną – świeże, lekkie wina na letnie wieczory nad morzem. Chętnie polecimy Wam wino na Wasz pobyt." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Rodzinna winnica w rozkwicie, na granicy Podrawiny i pasma Kalnik. Graševina, sauvignon, riesling i wina musujące metodą tradycyjną – świeże, lekkie wina na letnie wieczory nad morzem. Chętnie polecimy Wam wino na Wasz pobyt." },
         more: { naslov: "Morze i plaże", tekst: "Kamieniste zatoczki i plaże w cieniu sosen są kilka minut od Waszych drzwi." },
         brod: { naslov: "Rejs statkiem", tekst: "Całodniowa wycieczka do ukrytych zatoczek i sąsiednich wysp, z kąpielą i obiadem na pokładzie." },
         setnica: { naslov: "Promenada nad morzem", tekst: "Ścieżka wzdłuż wybrzeża prowadzi z portu do pobliskich zatoczek — idealna na poranny spacer lub bieg." },
@@ -246,7 +246,7 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     naStolu: {
       naslov: "Na vašem stole",
-      preporuka: { "house-art": "Šumivé víno u bazénu, na začátek letního večera.", marty: "K západu slunce na terase.", eva: "K večeři na zahradě." },
+      preporuka: { "house-art": "Šumivé víno u bazénu, na začátek letního večera.", marty: "Svěží bílé k západu slunce na terase.", eva: "K večeři na zahradě." },
       dobrodoslicaApartman: "V apartmánu na vás čeká uvítací láhev.",
       dobrodoslicaKuca: "V domě na vás čeká uvítací láhev.",
     },
@@ -256,7 +256,7 @@ export const TEKST: Record<Locale, Tekst> = {
       metaOpis: "Víno Kostanjevec, moře a pláže, výlety lodí a promenáda u moře v Malinske na ostrově Krk.",
       gumbVinarija: "Navštivte vinařství",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Rodinné vinařství na vzestupu, na pomezí Podráviny a pohoří Kalnik. Graševina, sauvignon, rulandské šedé a šumivá vína klasickou metodou – svěží, lehká vína na letní večery u moře. Rádi vám doporučíme víno pro váš pobyt." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Rodinné vinařství na vzestupu, na pomezí Podráviny a pohoří Kalnik. Graševina, sauvignon, ryzlink a šumivá vína klasickou metodou – svěží, lehká vína na letní večery u moře. Rádi vám doporučíme víno pro váš pobyt." },
         more: { naslov: "Moře a pláže", tekst: "Oblázkové zátoky a pláže ve stínu borovic jsou jen pár minut od vašich dveří." },
         brod: { naslov: "Výlet lodí", tekst: "Celodenní výlet ke skrytým zátokám a sousedním ostrovům, s koupáním a obědem na palubě." },
         setnica: { naslov: "Promenáda u moře", tekst: "Pobřežní stezka vede z přístavu k okolním zátokám — ideální na ranní procházku nebo běh." },
@@ -274,7 +274,7 @@ export const TEKST: Record<Locale, Tekst> = {
     },
     naStolu: {
       naslov: "Na vašom stole",
-      preporuka: { "house-art": "Šumivé víno pri bazéne, na začiatok letného večera.", marty: "K západu slnka na terase.", eva: "K večeri v záhrade." },
+      preporuka: { "house-art": "Šumivé víno pri bazéne, na začiatok letného večera.", marty: "Svieže biele k západu slnka na terase.", eva: "K večeri v záhrade." },
       dobrodoslicaApartman: "V apartmáne na vás čaká uvítacia fľaša.",
       dobrodoslicaKuca: "V dome na vás čaká uvítacia fľaša.",
     },
@@ -284,7 +284,7 @@ export const TEKST: Record<Locale, Tekst> = {
       metaOpis: "Víno Kostanjevec, more a pláže, výlety loďou a promenáda pri mori v Malinske na ostrove Krk.",
       gumbVinarija: "Navštívte vinárstvo",
       blokovi: {
-        vino: { naslov: "Vino Kostanjevec", tekst: "Rodinné vinárstvo na vzostupe, na pomedzí Podráviny a pohoria Kalnik. Graševina, sauvignon, rulandské šedé a šumivé vína klasickou metódou – svieže, ľahké vína na letné večery pri mori. Radi vám odporučíme víno pre váš pobyt." },
+        vino: { naslov: "Vino Kostanjevec", tekst: "Rodinné vinárstvo na vzostupe, na pomedzí Podráviny a pohoria Kalnik. Graševina, sauvignon, rizling a šumivé vína klasickou metódou – svieže, ľahké vína na letné večery pri mori. Radi vám odporučíme víno pre váš pobyt." },
         more: { naslov: "More a pláže", tekst: "Kamienkové zátoky a pláže v tieni borovíc sú len pár minút od vašich dverí." },
         brod: { naslov: "Výlet loďou", tekst: "Celodenný výlet k skrytým zátokám a susedným ostrovom, s kúpaním a obedom na palube." },
         setnica: { naslov: "Promenáda pri mori", tekst: "Pobrežný chodník vedie z prístavu k okolitým zátokám — ideálny na rannú prechádzku alebo beh." },
