@@ -25,6 +25,9 @@
     "phone": "+385 98 700 415",
     "email": "rezervacije@malinska-stay.hr"
   },
+  "Kalendar": {
+    "zauzeto": "Belegt"
+  },
   "Home": {
     "heroEyebrow": "Insel Krk · Kroatien",
     "heroTitle": "Malinska",

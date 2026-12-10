@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 type CjenikItem = {
   datumOd: string;
@@ -11,22 +12,30 @@ type CjenikItem = {
   minimalniBoravak: number;
 };
 
+// Imena gosta i razlog/izvor blokade server šalje SAMO uz admin sesiju.
 type RezervacijaItem = {
-  id: string;
   status: string;
   datumOd: string;
   datumDo: string;
-  gostIme: string;
-  gostPrezime: string;
+  gostIme?: string;
+  gostPrezime?: string;
 };
 
 type BlokadaItem = {
-  id: string;
+  id?: string;
   datumOd: string;
   datumDo: string;
   razlog?: string | null;
-  izvor: string;
+  izvor?: string;
 };
+
+function imeGosta(r: RezervacijaItem) {
+  return `${r.gostIme ?? ""} ${r.gostPrezime ?? ""}`.trim();
+}
+
+function opisBlokade(b: BlokadaItem) {
+  return b.razlog || b.izvor || "—";
+}
 
 type DashboardSlikaItem = {
   id: string;
@@ -275,6 +284,7 @@ export default function CalendarClient({
   const searchParams = useSearchParams();
 
   const adminMode = searchParams.get("admin") === "1";
+  const t = useTranslations("Kalendar");
   const currentMonth =
     searchParams.get("month") || new Date().toISOString().slice(0, 7);
 
@@ -961,22 +971,24 @@ export default function CalendarClient({
 
                   const title = adminMode
                     ? booked && !checkin
-                      ? `Rezervirano: ${booked.gostIme} ${booked.gostPrezime}`
+                      ? imeGosta(booked)
+                        ? `Rezervirano: ${imeGosta(booked)}`
+                        : t("zauzeto")
                       : checkout
-                        ? `Odlazak: ${checkout.gostIme} ${checkout.gostPrezime} • slobodno za novi ulazak • €${price}`
+                        ? `Odlazak${imeGosta(checkout) ? `: ${imeGosta(checkout)}` : ""} • slobodno za novi ulazak • €${price}`
                         : blockCheckout && !blocked && price
-                          ? `Odlazak (${blockCheckout.razlog || blockCheckout.izvor}) • slobodno za novi ulazak • €${price}`
+                          ? `Odlazak (${opisBlokade(blockCheckout)}) • slobodno za novi ulazak • €${price}`
                           : checkin && price
-                            ? `Dolazak: ${checkin.gostIme} ${checkin.gostPrezime} • slobodno za odlazak prethodnog • €${price}`
+                            ? `Dolazak${imeGosta(checkin) ? `: ${imeGosta(checkin)}` : ""} • slobodno za odlazak prethodnog • €${price}`
                             : blockCheckin && !isMiddleBlocked && price
-                              ? `Dolazak (${blockCheckin.razlog || blockCheckin.izvor}) • slobodno za odlazak prethodnog • €${price}`
+                              ? `Dolazak (${opisBlokade(blockCheckin)}) • slobodno za odlazak prethodnog • €${price}`
                               : blocked
-                                ? `Zatvoreno: ${blocked.razlog || blocked.izvor}`
+                                ? `Zatvoreno: ${opisBlokade(blocked)}`
                                 : price
                                   ? `Slobodno • €${price}`
                                   : "Nema cijene"
                     : booked && !checkin
-                      ? "Zauzeto"
+                      ? t("zauzeto")
                       : checkout && price
                         ? `Odlazak gosta • slobodno za novi ulazak • €${price}`
                         : blockCheckout && !blocked && price
@@ -986,7 +998,7 @@ export default function CalendarClient({
                             : blockCheckin && !isMiddleBlocked && price
                               ? `Dolazak iz drugog kalendara • slobodno za odlazak prethodnog • €${price}`
                               : unavailable
-                                ? "Zauzeto"
+                                ? t("zauzeto")
                                 : `Slobodno • €${price}`;
 
                   const style = isPast
@@ -1067,7 +1079,7 @@ export default function CalendarClient({
                                     ? `€${price}`
                                     : "-"
                               : booked
-                                ? "Zauzeto"
+                                ? t("zauzeto")
                                 : unavailable
                                   ? ""
                                   : price

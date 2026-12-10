@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { adminSessionOk } from "@/lib/admin-auth";
 import { STATUSI_KOJI_ZAUZIMAJU } from "@/lib/zauzeca";
 import CalendarClient from "./CalendarClient";
 
 type SearchParams = Promise<{
   month?: string;
+  admin?: string;
 }>;
 
 function toLocalIso(date: Date) {
@@ -47,6 +49,11 @@ export default async function KalendarPage(props: {
 }) {
   const searchParams = await props.searchParams;
 
+  // Javna stranica: podaci o gostima i razlozi blokada idu klijentu SAMO uz
+  // ?admin=1 I valjanu admin sesiju. Bez toga klijent dobiva samo datume.
+  const adminSesija =
+    searchParams.admin === "1" && (await adminSessionOk());
+
   const currentMonth = parseMonth(searchParams.month);
   const days = getDaysOfMonth(currentMonth);
 
@@ -82,8 +89,13 @@ export default async function KalendarPage(props: {
           },
           obrisanoAt: null,
         },
-        include: {
-          gost: true,
+        // Nikad `gost` ovdje — imena se za admina dohvaćaju zasebno ispod.
+        select: {
+          id: true,
+          status: true,
+          datumOd: true,
+          datumDo: true,
+          blokadaId: true,
         },
         orderBy: {
           datumOd: "asc",
@@ -126,6 +138,24 @@ export default async function KalendarPage(props: {
     },
   });
 
+  const imenaGostiju = new Map<string, { ime: string; prezime: string }>();
+
+  if (adminSesija) {
+    const sGostom = await prisma.rezervacija.findMany({
+      where: {
+        id: { in: jediniceRaw.flatMap((j) => j.rezervacije.map((r) => r.id)) },
+      },
+      select: { id: true, gost: { select: { ime: true, prezime: true } } },
+    });
+
+    for (const r of sGostom) {
+      imenaGostiju.set(r.id, {
+        ime: r.gost?.ime ?? "",
+        prezime: r.gost?.prezime ?? "",
+      });
+    }
+  }
+
   const dashboardSlike = dashboardSlikeRaw.map((s) => ({
     id: s.id,
     url: s.url,
@@ -158,32 +188,44 @@ export default async function KalendarPage(props: {
         minimalniBoravak: c.minimalniBoravak,
       })),
 
-      rezervacije: j.rezervacije.map((r) => ({
-        id: r.id,
-        status: r.status,
-        datumOd: toLocalIso(r.datumOd),
-        datumDo: toLocalIso(r.datumDo),
-        gostIme: r.gost?.ime ?? "",
-        gostPrezime: r.gost?.prezime ?? "",
-      })),
+      rezervacije: j.rezervacije.map((r) => {
+        const osnovno = {
+          status: r.status,
+          datumOd: toLocalIso(r.datumOd),
+          datumDo: toLocalIso(r.datumDo),
+        };
+        const ime = imenaGostiju.get(r.id);
+        return ime
+          ? { ...osnovno, gostIme: ime.ime, gostPrezime: ime.prezime }
+          : osnovno;
+      }),
 
+      // Javno: samo datumi. Razlog/naslov/izvor (mogu sadržavati ime) samo za admina.
       blokade: [
-        ...j.blokade.map((b) => ({
-          id: b.id,
-          datumOd: toLocalIso(b.datumOd),
-          datumDo: toLocalIso(b.datumDo),
-          razlog: b.razlog,
-          izvor: b.izvor,
-        })),
+        ...j.blokade.map((b) =>
+          adminSesija
+            ? {
+                id: b.id,
+                datumOd: toLocalIso(b.datumOd),
+                datumDo: toLocalIso(b.datumDo),
+                razlog: b.razlog,
+                izvor: b.izvor,
+              }
+            : { datumOd: toLocalIso(b.datumOd), datumDo: toLocalIso(b.datumDo) },
+        ),
         ...j.blokadeVanjskogKalendara
           .filter((b) => !shadowedBlokadaIds.has(b.id))
-          .map((b) => ({
-            id: b.id,
-            datumOd: toLocalIso(b.datumOd),
-            datumDo: toLocalIso(b.datumDo),
-            razlog: b.naslov || "Booking.com",
-            izvor: b.izvor || "BOOKING",
-          })),
+          .map((b) =>
+            adminSesija
+              ? {
+                  id: b.id,
+                  datumOd: toLocalIso(b.datumOd),
+                  datumDo: toLocalIso(b.datumDo),
+                  razlog: b.naslov || "Booking.com",
+                  izvor: b.izvor || "BOOKING",
+                }
+              : { datumOd: toLocalIso(b.datumOd), datumDo: toLocalIso(b.datumDo) },
+          ),
       ],
     };
   });
