@@ -252,11 +252,14 @@ function objektFromSlug(slug: string | null) {
   return "";
 }
 
+// Zamjenska hero slika (kad objekt nema slika označenih za dashboard).
+// Stare datoteke (2-4-malinska.webp, krk-malinska-hd.jpg) obrisane su u
+// 05f0a22 → koriste se optimizirane hero slike s početne.
 function getHeroImage(objektNaziv: string) {
-  if (objektNaziv === "House Art") return "/images/2-malinska.webp";
-  if (objektNaziv === "Luxury Apartments Marty") return "/images/3-malinska.webp";
-  if (objektNaziv === "Apartments Eva") return "/images/4-malinska.webp";
-  return "/images/krk-malinska-hd.jpg";
+  if (objektNaziv === "House Art") return "/images/hero2.webp";
+  if (objektNaziv === "Luxury Apartments Marty") return "/images/hero3.webp";
+  if (objektNaziv === "Apartments Eva") return "/images/hero4.webp";
+  return "/images/hero1.webp";
 }
 
 function opisObjekta(objektNaziv: string) {
