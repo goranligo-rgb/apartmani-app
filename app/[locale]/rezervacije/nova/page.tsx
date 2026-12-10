@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import RezervacijaHero from "@/components/RezervacijaHero";
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
@@ -295,6 +296,8 @@ export default async function NovaRezervacijaPage(props: {
   }
 
   return (
+    <>
+    <RezervacijaHero />
     <main
       className="min-h-screen px-4 py-8 md:px-8"
       style={{
@@ -546,5 +549,6 @@ export default async function NovaRezervacijaPage(props: {
         </form>
       </div>
     </main>
+    </>
   );
 }

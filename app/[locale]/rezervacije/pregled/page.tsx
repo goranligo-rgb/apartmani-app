@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RezervacijaHero from "@/components/RezervacijaHero";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -155,6 +156,8 @@ export default async function PregledRezervacijePage(props: {
     : Number(((iznosUkupno * postotak) / 100).toFixed(2));
 
   return (
+    <>
+    <RezervacijaHero />
     <main
       className="min-h-screen px-4 py-8 md:px-8"
       style={{
@@ -260,6 +263,7 @@ export default async function PregledRezervacijePage(props: {
         </div>
       </div>
     </main>
+    </>
   );
 }
 

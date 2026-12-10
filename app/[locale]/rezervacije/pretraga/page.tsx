@@ -4,7 +4,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import SiteHeader from "@/components/SiteHeader";
+import RezervacijaHero from "@/components/RezervacijaHero";
 import PretragaTermina from "@/components/PretragaTermina";
 import SlikeJedinice from "@/components/SlikeJedinice";
 import { BLIZINA_PLAZE, formatEur, mnozina, pretragaTekst, type PretragaTekst } from "@/config/pretraga-tekst";
@@ -126,9 +126,9 @@ export default async function PretragaPage({
 
   return (
     <main className="min-h-screen bg-[#f4efe6] text-[#2e2923]" style={{ fontFamily: "Calibri, Arial, sans-serif" }}>
-      <SiteHeader />
+      <RezervacijaHero />
 
-      <div className="mx-auto max-w-6xl px-4 pb-20 pt-[224px] md:px-6 md:pt-[252px]">
+      <div className="mx-auto max-w-6xl px-4 pb-20 pt-10 md:px-6 md:pt-14">
         <h1 className="text-4xl font-bold md:text-5xl">{t.naslov}</h1>
         {upit && (
           <p className="mt-3 text-lg text-[#6f665a]">

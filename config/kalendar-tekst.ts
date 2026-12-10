@@ -34,6 +34,13 @@ export type KalendarTekst = {
   ukupno: string;
   rezerviraj: string;
   nedovoljnoNoci: string;
+  heroNaslov: string;
+  odaberiDolazak: string;
+  odaberiOdlazak: string;
+  dolazak: string;
+  odlazak: string;
+  ponisti: string;
+  vasBoravak: string;
 };
 
 const hr: KalendarTekst = {
@@ -71,6 +78,13 @@ const hr: KalendarTekst = {
   ukupno: "Ukupno",
   rezerviraj: "Rezerviraj",
   nedovoljnoNoci: "Premalo noći",
+  heroNaslov: "Odaberite svoj termin",
+  odaberiDolazak: "Odaberite dan dolaska",
+  odaberiOdlazak: "Sada odaberite dan odlaska",
+  dolazak: "Dolazak",
+  odlazak: "Odlazak",
+  ponisti: "Poništi odabir",
+  vasBoravak: "Vaš boravak",
 };
 
 const en: KalendarTekst = {
@@ -108,6 +122,13 @@ const en: KalendarTekst = {
   ukupno: "Total",
   rezerviraj: "Book",
   nedovoljnoNoci: "Too few nights",
+  heroNaslov: "Choose your dates",
+  odaberiDolazak: "Choose your check-in day",
+  odaberiOdlazak: "Now choose your check-out day",
+  dolazak: "Check-in",
+  odlazak: "Check-out",
+  ponisti: "Clear dates",
+  vasBoravak: "Your stay",
 };
 
 const de: KalendarTekst = {
@@ -145,6 +166,13 @@ const de: KalendarTekst = {
   ukupno: "Gesamt",
   rezerviraj: "Buchen",
   nedovoljnoNoci: "Zu wenige Nächte",
+  heroNaslov: "Wählen Sie Ihren Zeitraum",
+  odaberiDolazak: "Wählen Sie den Anreisetag",
+  odaberiOdlazak: "Wählen Sie jetzt den Abreisetag",
+  dolazak: "Anreise",
+  odlazak: "Abreise",
+  ponisti: "Auswahl löschen",
+  vasBoravak: "Ihr Aufenthalt",
 };
 
 const it: KalendarTekst = {
@@ -182,6 +210,13 @@ const it: KalendarTekst = {
   ukupno: "Totale",
   rezerviraj: "Prenota",
   nedovoljnoNoci: "Troppo poche notti",
+  heroNaslov: "Scegli le tue date",
+  odaberiDolazak: "Scegli il giorno di arrivo",
+  odaberiOdlazak: "Ora scegli il giorno di partenza",
+  dolazak: "Arrivo",
+  odlazak: "Partenza",
+  ponisti: "Cancella date",
+  vasBoravak: "Il tuo soggiorno",
 };
 
 const hu: KalendarTekst = {
@@ -219,6 +254,13 @@ const hu: KalendarTekst = {
   ukupno: "Összesen",
   rezerviraj: "Foglalás",
   nedovoljnoNoci: "Túl kevés éjszaka",
+  heroNaslov: "Válassza ki időpontját",
+  odaberiDolazak: "Válassza ki az érkezés napját",
+  odaberiOdlazak: "Most válassza ki a távozás napját",
+  dolazak: "Érkezés",
+  odlazak: "Távozás",
+  ponisti: "Kijelölés törlése",
+  vasBoravak: "Az Ön tartózkodása",
 };
 
 const pl: KalendarTekst = {
@@ -256,6 +298,13 @@ const pl: KalendarTekst = {
   ukupno: "Łącznie",
   rezerviraj: "Rezerwuj",
   nedovoljnoNoci: "Za mało nocy",
+  heroNaslov: "Wybierz swój termin",
+  odaberiDolazak: "Wybierz dzień przyjazdu",
+  odaberiOdlazak: "Teraz wybierz dzień wyjazdu",
+  dolazak: "Przyjazd",
+  odlazak: "Wyjazd",
+  ponisti: "Wyczyść wybór",
+  vasBoravak: "Twój pobyt",
 };
 
 const cs: KalendarTekst = {
@@ -293,6 +342,13 @@ const cs: KalendarTekst = {
   ukupno: "Celkem",
   rezerviraj: "Rezervovat",
   nedovoljnoNoci: "Příliš málo nocí",
+  heroNaslov: "Vyberte si svůj termín",
+  odaberiDolazak: "Vyberte den příjezdu",
+  odaberiOdlazak: "Nyní vyberte den odjezdu",
+  dolazak: "Příjezd",
+  odlazak: "Odjezd",
+  ponisti: "Zrušit výběr",
+  vasBoravak: "Váš pobyt",
 };
 
 const sk: KalendarTekst = {
@@ -330,6 +386,13 @@ const sk: KalendarTekst = {
   ukupno: "Spolu",
   rezerviraj: "Rezervovať",
   nedovoljnoNoci: "Príliš málo nocí",
+  heroNaslov: "Vyberte si svoj termín",
+  odaberiDolazak: "Vyberte deň príchodu",
+  odaberiOdlazak: "Teraz vyberte deň odchodu",
+  dolazak: "Príchod",
+  odlazak: "Odchod",
+  ponisti: "Zrušiť výber",
+  vasBoravak: "Váš pobyt",
 };
 
 const TEKST: Record<Locale, KalendarTekst> = { hr, en, de, it, hu, pl, cs, sk };
