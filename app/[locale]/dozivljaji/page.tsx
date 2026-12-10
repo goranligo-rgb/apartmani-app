@@ -8,7 +8,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import SiteHeader from "@/components/SiteHeader";
-import { DOZIVLJAJI, PRIKAZI_TODO, PRIKAZI_VINO, VINARIJA_URL, VINO_AKTIVNO, tekstZa } from "@/config/vino-dozivljaji";
+import { DOZIVLJAJI, KONTAKT, NAJAM_BRODA_URL, PRIKAZI_TODO, PRIKAZI_VINO, VINARIJA_URL, VINO_AKTIVNO, tekstZa } from "@/config/vino-dozivljaji";
 
 // Doživljaji: numerirani blokovi (01 Vino Kostanjevec, …). Sadržaj u
 // config/vino-dozivljaji.ts. Statična stranica.
@@ -94,6 +94,29 @@ export default async function DozivljajiPage({
                     {t.gumbVinarija} ↗
                     {!VINARIJA_URL && <span className="ml-2 bg-red-600 px-1.5 text-xs">TODO URL</span>}
                   </a>
+                )}
+                {d.id === "brod" && (
+                  <div className="mt-7">
+                    <a
+                      href={NAJAM_BRODA_URL ?? KONTAKT.whatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block border border-[#caa870] bg-[#c79a57] px-7 py-4 font-bold text-white transition hover:brightness-95"
+                    >
+                      {NAJAM_BRODA_URL ? `${t.gumbBrodUrl} ↗` : `${t.gumbBrod} · WhatsApp`}
+                    </a>
+                    {!NAJAM_BRODA_URL && (
+                      <p className="mt-3 text-sm font-bold text-[#6f665a]">
+                        <a href={KONTAKT.telefonHref} className="hover:text-[#9b6b12] hover:underline">
+                          {KONTAKT.telefon}
+                        </a>
+                        <span className="mx-2 text-[#c79a57]">·</span>
+                        <a href={`mailto:${KONTAKT.email}`} className="hover:text-[#9b6b12] hover:underline">
+                          {KONTAKT.email}
+                        </a>
+                      </p>
+                    )}
+                  </div>
                 )}
               </div>
             </section>
