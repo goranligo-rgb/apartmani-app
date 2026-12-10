@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { tekstZa } from "@/config/vino-dozivljaji";
 import { K, naslovneSlike } from "@/lib/naslovne-slike";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
@@ -177,6 +178,7 @@ export default async function HouseArtPage({
         <p className="mt-5 max-w-3xl text-lg leading-relaxed text-[#6f665a]">
           {t("intro")}
         </p>
+        <p className="mt-3 text-base font-bold text-[#9b7a4c]">{tekstZa(locale).obitelj.vlasnik}</p>
 
         <ObjectLocation
           address={OBJEKTI_PODACI[SLUG].adresa}

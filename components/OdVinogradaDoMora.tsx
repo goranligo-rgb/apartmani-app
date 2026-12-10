@@ -2,11 +2,11 @@ import Image from "next/image";
 import { K, naslovnaSlika } from "@/lib/naslovne-slike";
 import { optimizabilnaSlika } from "@/lib/slike-url";
 import { Link } from "@/i18n/navigation";
-import { FOTO, PRIKAZI_TODO, PRIKAZI_VINO, VINO_AKTIVNO, tekstZa } from "@/config/vino-dozivljaji";
+import { FOTO, PRIKAZI_TODO, VINARIJA_URL, VINO_POCETNA, prikaziVino, tekstZa } from "@/config/vino-dozivljaji";
 
 // Početna: sekcija "Od vinograda do mora" (sadržaj u config/vino-dozivljaji.ts).
 export default async function OdVinogradaDoMora({ locale }: { locale: string }) {
-  if (!PRIKAZI_VINO) return null;
+  if (!prikaziVino(VINO_POCETNA)) return null;
   const t = tekstZa(locale).sekcija;
   const izbor = await naslovnaSlika(K.vino);
 
@@ -26,11 +26,12 @@ export default async function OdVinogradaDoMora({ locale }: { locale: string }) 
         </div>
 
         <div>
-          {!VINO_AKTIVNO && (
-            <p className="mb-3 inline-block bg-red-600 px-2 py-0.5 text-xs font-bold text-white">VINO_AKTIVNO = false — u produkciji skriveno</p>
+          {!VINO_POCETNA && (
+            <p className="mb-3 inline-block bg-red-600 px-2 py-0.5 text-xs font-bold text-white">VINO_POCETNA = false — u produkciji skriveno</p>
           )}
           <p className="mb-3 text-sm font-bold uppercase tracking-[0.28em] text-[#9b7a4c]">{t.eyebrow}</p>
           <h2 className="text-4xl font-bold text-[#2e2923] md:text-5xl">{t.naslov}</h2>
+          <p className="mt-3 text-base font-bold text-[#9b7a4c]">{t.obitelj}</p>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#6f665a]">
             {t.tekst}
           </p>
@@ -40,6 +41,9 @@ export default async function OdVinogradaDoMora({ locale }: { locale: string }) 
           >
             {t.gumb}
           </Link>
+          <a href={VINARIJA_URL ?? undefined} target="_blank" rel="noopener noreferrer" className="ml-6 mt-8 inline-block font-bold text-[#9b6b12] underline-offset-4 hover:underline">
+            Vinarija Kostanjevec ↗
+          </a>
         </div>
       </div>
     </section>
