@@ -69,8 +69,8 @@ try {
       napomene.push(`polje iznosOstatka ${r2(r.iznosOstatka)}`);
     if (r.dogovoreniIznos != null && Math.abs(r2(r.dogovoreniIznos) - ukupno) > 0.01)
       napomene.push(`dogovoreniIznos ${r2(r.dogovoreniIznos)} ≠ iznosUkupno`);
-    if (ostatak > 0.01 && r.status !== "POTVRDENO" && new Date(r.datumOd) >= danas)
-      napomene.push(`status ${r.status}: cron/ostatak šalje podsjetnik samo za POTVRDENO`);
+    if (ostatak > 0.01 && !["POTVRDENO", "CEKA_OSTATAK"].includes(r.status) && new Date(r.datumOd) >= danas)
+      napomene.push(`status ${r.status}: cron/ostatak šalje podsjetnik samo za POTVRDENO/CEKA_OSTATAK`);
     if (ostatak < -0.01) napomene.push("preplaćeno");
 
     if (ostatak <= 0.01 && napomene.length === 0) continue;
