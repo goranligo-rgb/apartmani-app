@@ -10,6 +10,16 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   : "*.supabase.co";
 
 const nextConfig: NextConfig = {
+  // [DATUM OBJAVE] u pravilima privatnosti/kolačića = trenutak builda (deploya).
+  env: {
+    DATUM_OBJAVE: new Date().toISOString(),
+  },
+  // Tekstovi pravila čitaju se s diska (fs) → moraju ući u serverless bundle
+  // za ISR revalidaciju na Vercelu.
+  outputFileTracingIncludes: {
+    "/[locale]/privatnost": ["./pravila/*.md"],
+    "/[locale]/kolacici": ["./pravila/*.md"],
+  },
   images: {
     remotePatterns: [
       {

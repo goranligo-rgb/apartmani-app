@@ -54,4 +54,4 @@ next-env.d.ts
 docs/
 
 # lokalni pregledi/izvjestaji (Excel) - ne u repo
-/pravila/
+/pravila/*.xlsx

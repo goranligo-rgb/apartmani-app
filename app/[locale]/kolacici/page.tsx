@@ -4,8 +4,17 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import PravniTekst from "@/components/PravniTekst";
+import { procitajPravniTekst } from "@/lib/pravni-tekstovi";
 
-// Kostur stranice — konačni tekst dostavlja vlasnik.
+// Tekst: pravila/pravila-privatnosti-i-kolacici-XX.md (drugi dio).
+// Statično + ISR 1 dan (OIB-ovi iz baze se osvježe najkasnije za 24 h).
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -26,8 +35,8 @@ export default async function KolaciciPage({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const t = await getTranslations("Kolacici");
   const tBack = await getTranslations("Common");
+  const markdown = await procitajPravniTekst(locale, "kolacici");
 
   return (
     <main
@@ -39,13 +48,7 @@ export default async function KolaciciPage({
           {tBack("back")}
         </Link>
 
-        <h1 className="mt-8 text-4xl font-bold text-[#2e2923]">
-          {t("naslovKolacici")}
-        </h1>
-
-        <p className="mt-6 text-lg leading-relaxed text-[#6f665a]">
-          {t("uPripremi")}
-        </p>
+        <PravniTekst markdown={markdown} />
       </div>
     </main>
   );
