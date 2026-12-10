@@ -197,7 +197,9 @@ model Gost {
   id        String   @id @default(uuid())
   ime       String
   prezime   String?
-  email     String?  @unique
+  // NIJE @unique: isti email može imati više gostiju (npr. netko rezervira za
+  // prijatelje svojim mailom). Gost se traži po email + ime + prezime.
+  email     String?
   telefon   String?
   adresa    String?
   grad      String?
@@ -209,6 +211,8 @@ model Gost {
   updatedAt DateTime @updatedAt
 
   rezervacije Rezervacija[]
+
+  @@index([email])
 }
 
 model Rezervacija {
@@ -220,6 +224,13 @@ model Rezervacija {
 
   datumOd     DateTime
   datumDo     DateTime
+
+  // Snimak gosta NA REZERVACIJI (ime/prezime/telefon kako su upisani za ovu
+  // rezervaciju). Prikaz (admin, računi, mailovi, kalendar, čišćenje) čita
+  // ovo, a Gost samo kao fallback za stare zapise bez snimka.
+  gostIme     String?
+  gostPrezime String?
+  gostTelefon String?
   brojNocenja Int
   brojOsoba   Int
 
