@@ -6,8 +6,11 @@ import { prisma } from "@/lib/prisma";
 //
 // Bez promjene sheme: odjava se bilježi kao oznaka BEZ_ZAHVALE u Gost.oznake
 // (popis odvojen zarezima, isto polje koje admin vidi na /admin/gosti).
-// Link nosi gostId + HMAC potpis (ključ izveden iz ADMIN_SESSION_SECRET s
-// odvojenom namjenom), pa se tuđi gost ne može odjaviti pogađanjem ID-a.
+// Link nosi gostId + HMAC potpis, pa se tuđi gost ne može odjaviti
+// pogađanjem ID-a. Ključ: ODJAVA_SECRET (min. 32 znaka); ako nije postavljen,
+// ADMIN_SESSION_SECRET. Provjera prihvaća potpis BILO KOJIM od ta dva ključa,
+// pa linkovi iz već poslanih mailova (potpisani admin ključem) i dalje rade
+// nakon što se ODJAVA_SECRET doda.
 
 export const OZNAKA_BEZ_ZAHVALE = "BEZ_ZAHVALE";
 
@@ -22,32 +25,43 @@ export function imaOdjavuZahvale(oznake?: string | null): boolean {
   return parseOznake(oznake).includes(OZNAKA_BEZ_ZAHVALE);
 }
 
-function kljuc(): string {
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  if (!secret || secret.length < 32) {
-    throw new Error("ADMIN_SESSION_SECRET nije postavljen (min. 32 znaka).");
-  }
-  return secret;
+function valjan(secret: string | undefined): secret is string {
+  return !!secret && secret.length >= 32;
 }
 
-export function potpisOdjave(gostId: string): string {
-  return createHmac("sha256", kljuc())
+// Ključevi za provjeru: prvi je onaj kojim se potpisuje.
+function kljucevi(): string[] {
+  const k = [process.env.ODJAVA_SECRET, process.env.ADMIN_SESSION_SECRET].filter(valjan);
+  if (k.length === 0) {
+    throw new Error("Ni ODJAVA_SECRET ni ADMIN_SESSION_SECRET nije postavljen (min. 32 znaka).");
+  }
+  return k;
+}
+
+function potpis(secret: string, gostId: string): string {
+  return createHmac("sha256", secret)
     .update(`odjava-zahvala:${gostId}`)
     .digest("base64url")
     .slice(0, 32);
 }
 
-export function provjeriPotpisOdjave(gostId: string, potpis: string): boolean {
-  if (!gostId || !potpis) return false;
-  let ocekivano: string;
+export function potpisOdjave(gostId: string): string {
+  return potpis(kljucevi()[0], gostId);
+}
+
+export function provjeriPotpisOdjave(gostId: string, potpisIzLinka: string): boolean {
+  if (!gostId || !potpisIzLinka) return false;
+  let k: string[];
   try {
-    ocekivano = potpisOdjave(gostId);
+    k = kljucevi();
   } catch {
     return false;
   }
-  const a = Buffer.from(ocekivano);
-  const b = Buffer.from(potpis);
-  return a.length === b.length && timingSafeEqual(a, b);
+  const b = Buffer.from(potpisIzLinka);
+  return k.some((secret) => {
+    const a = Buffer.from(potpis(secret, gostId));
+    return a.length === b.length && timingSafeEqual(a, b);
+  });
 }
 
 // Link na stranicu odjave (/[locale]/odjava). hr bez prefiksa (as-needed).
@@ -67,8 +81,8 @@ export function odjavaOneClickUrl(appUrl: string, gostId: string): string {
 
 // Idempotentno doda oznaku BEZ_ZAHVALE. Vraća false ako potpis ne valja ili
 // gost ne postoji.
-export async function odjaviZahvalu(gostId: string, potpis: string): Promise<boolean> {
-  if (!provjeriPotpisOdjave(gostId, potpis)) return false;
+export async function odjaviZahvalu(gostId: string, potpisIzLinka: string): Promise<boolean> {
+  if (!provjeriPotpisOdjave(gostId, potpisIzLinka)) return false;
 
   const gost = await prisma.gost.findUnique({
     where: { id: gostId },
