@@ -8,7 +8,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import SiteHeader from "@/components/SiteHeader";
-import { DOZIVLJAJI, PRIKAZI_TODO, VINARIJA_URL, tekstZa } from "@/config/vino-dozivljaji";
+import { DOZIVLJAJI, PRIKAZI_TODO, PRIKAZI_VINO, VINARIJA_URL, VINO_AKTIVNO, tekstZa } from "@/config/vino-dozivljaji";
 
 // Doživljaji: numerirani blokovi (01 Vino Kostanjevec, …). Sadržaj u
 // config/vino-dozivljaji.ts. Statična stranica.
@@ -59,7 +59,7 @@ export default async function DozivljajiPage({
       </section>
 
       <div className="mx-auto max-w-6xl space-y-10 px-6 pb-20">
-        {DOZIVLJAJI.map((d, i) => {
+        {DOZIVLJAJI.filter((d) => d.id !== "vino" || PRIKAZI_VINO).map((d, i) => {
           const b = t.blokovi[d.id];
           const foto = d.id === "vino" && fotoVino ? fotoVino : d.foto;
           const prikaziGumb = d.vinarija && (VINARIJA_URL || PRIKAZI_TODO);
@@ -73,6 +73,9 @@ export default async function DozivljajiPage({
                 <Image src={foto} alt={b.naslov} fill sizes="(min-width: 768px) 560px, 100vw" unoptimized={!optimizabilnaSlika(foto)} className="object-cover" />
               </div>
               <div className="flex flex-col justify-center p-8 md:p-12">
+                {d.id === "vino" && !VINO_AKTIVNO && (
+                  <p className="mb-3 self-start bg-red-600 px-2 py-0.5 text-xs font-bold text-white">VINO_AKTIVNO = false — u produkciji skriveno</p>
+                )}
                 <div className="text-5xl font-black text-[#c79a57]">{String(i + 1).padStart(2, "0")}</div>
                 <h2 className="mt-3 text-3xl font-bold text-[#2e2923]">{b.naslov}</h2>
                 <p className="mt-4 text-lg leading-relaxed text-[#6f665a]">

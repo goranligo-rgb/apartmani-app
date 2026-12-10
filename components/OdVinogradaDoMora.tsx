@@ -2,10 +2,11 @@ import Image from "next/image";
 import { K, naslovnaSlika } from "@/lib/naslovne-slike";
 import { optimizabilnaSlika } from "@/lib/slike-url";
 import { Link } from "@/i18n/navigation";
-import { FOTO, PRIKAZI_TODO, tekstZa } from "@/config/vino-dozivljaji";
+import { FOTO, PRIKAZI_TODO, PRIKAZI_VINO, VINO_AKTIVNO, tekstZa } from "@/config/vino-dozivljaji";
 
 // Početna: sekcija "Od vinograda do mora" (sadržaj u config/vino-dozivljaji.ts).
 export default async function OdVinogradaDoMora({ locale }: { locale: string }) {
+  if (!PRIKAZI_VINO) return null;
   const t = tekstZa(locale).sekcija;
   const izbor = await naslovnaSlika(K.vino);
 
@@ -25,11 +26,13 @@ export default async function OdVinogradaDoMora({ locale }: { locale: string }) 
         </div>
 
         <div>
+          {!VINO_AKTIVNO && (
+            <p className="mb-3 inline-block bg-red-600 px-2 py-0.5 text-xs font-bold text-white">VINO_AKTIVNO = false — u produkciji skriveno</p>
+          )}
           <p className="mb-3 text-sm font-bold uppercase tracking-[0.28em] text-[#9b7a4c]">{t.eyebrow}</p>
           <h2 className="text-4xl font-bold text-[#2e2923] md:text-5xl">{t.naslov}</h2>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#6f665a]">
             {t.tekst}
-            {PRIKAZI_TODO && <span className="ml-2 bg-red-600 px-1.5 text-xs font-bold text-white">TODO tekst</span>}
           </p>
           <Link
             href="/dozivljaji#vino"
