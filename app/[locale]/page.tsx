@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import SiteHeader from "@/components/SiteHeader";
 import HeroSlideshow from "@/components/HeroSlideshow";
+import PretragaTermina from "@/components/PretragaTermina";
 import OdVinogradaDoMora from "@/components/OdVinogradaDoMora";
 import { prisma } from "@/lib/prisma";
 import { tekstZa } from "@/config/vino-dozivljaji";
@@ -80,8 +81,8 @@ export default async function HomePage({
 
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/70" />
 
-        <div className="relative z-10 flex min-h-[calc(92vh-174px)] items-end px-6 pb-12 md:min-h-[72vh] md:px-20 md:pb-16">
-          <div className="max-w-4xl text-white">
+        <div className="relative z-10 flex min-h-[calc(92vh-174px)] flex-col justify-end gap-8 px-6 pb-12 md:min-h-[72vh] md:px-20 md:pb-16 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl text-white">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-[#d6b36a] md:mb-4 md:text-sm md:tracking-[0.35em]">
               {t("heroEyebrow")}
             </p>
@@ -111,13 +112,6 @@ export default async function HomePage({
             </div>
 
             <div className="mt-7 grid gap-3 md:mt-8 md:flex md:flex-wrap md:gap-4">
-              <Link
-                href="/kalendar"
-                className="border border-[#caa870] bg-[#c79a57] px-7 py-4 text-center font-bold text-white transition hover:brightness-95"
-              >
-                {t("heroCtaCalendar")}
-              </Link>
-
               <a
                 href="#objekti"
                 className="border border-white/70 bg-white/10 px-7 py-4 text-center font-bold text-white backdrop-blur transition hover:bg-white/20"
@@ -125,6 +119,11 @@ export default async function HomePage({
                 {t("heroCtaObjekti")}
               </a>
             </div>
+          </div>
+
+          {/* Pretraga: bijela kartica preko slike; kalendar je link u kartici. */}
+          <div className="w-full max-w-[440px] shrink-0">
+            <PretragaTermina />
           </div>
         </div>
       </section>

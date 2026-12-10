@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import PretragaTermina from "@/components/PretragaTermina";
 import VinoNaStolu from "@/components/VinoNaStolu";
 import GalerijaSlika from "@/components/GalerijaSlika";
 import HeroSlideshow from "@/components/HeroSlideshow";
@@ -165,7 +166,15 @@ export default async function EvaPage({
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-14">
+      {/* Pretraga: mobitel ispod fotografije, desktop sticky desno. */}
+      <div className="mx-auto max-w-7xl px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
+        <aside className="relative z-20 mt-6 lg:col-start-2 lg:row-start-1 lg:-mt-40">
+          <div className="mx-auto max-w-[440px] lg:sticky lg:top-[240px]">
+            <PretragaTermina pocetno={{ objekt: SLUG }} />
+          </div>
+        </aside>
+
+      <section className="min-w-0 py-14 lg:col-start-1 lg:row-start-1">
         <h2 className="text-4xl font-bold text-[#2e2923]">
           {t("sectionTitle")}
         </h2>
@@ -323,6 +332,7 @@ export default async function EvaPage({
           {tCommon("checkAvailability")}
         </Link>
       </section>
+      </div>
 
       <style>{`
         @keyframes heroFade {
