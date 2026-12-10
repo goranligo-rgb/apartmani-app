@@ -47,6 +47,8 @@ type ZahvalaTekst = {
   gumb: string; // tekst gumba na /zahvala stranicu
   potpisPozdrav: string;
   potpisIme: string;
+  odjavaText: string; // sitni tekst u podnožju
+  odjavaLink: string;
 };
 
 const TEKST: Record<MailJezik, ZahvalaTekst> = {
@@ -61,6 +63,8 @@ const TEKST: Record<MailJezik, ZahvalaTekst> = {
     gumb: "Pogledajte svoj poklon-bon",
     potpisPozdrav: "Srdačan pozdrav,",
     potpisIme: "Vaš domaćin",
+    odjavaText: "Ne želite više primati ovakve poruke zahvale?",
+    odjavaLink: "Odjavite se",
   },
   en: {
     subject: (n) => `Thank you for your stay — ${n}`,
@@ -73,6 +77,8 @@ const TEKST: Record<MailJezik, ZahvalaTekst> = {
     gumb: "View your voucher",
     potpisPozdrav: "Warm regards,",
     potpisIme: "Your host",
+    odjavaText: "Don't want to receive thank-you messages like this?",
+    odjavaLink: "Unsubscribe",
   },
   de: {
     subject: (n) => `Vielen Dank für Ihren Aufenthalt — ${n}`,
@@ -85,6 +91,8 @@ const TEKST: Record<MailJezik, ZahvalaTekst> = {
     gumb: "Ihren Gutschein ansehen",
     potpisPozdrav: "Herzliche Grüße,",
     potpisIme: "Ihr Gastgeber",
+    odjavaText: "Sie möchten keine solchen Dankesnachrichten mehr erhalten?",
+    odjavaLink: "Abmelden",
   },
 };
 
@@ -100,6 +108,7 @@ export type ZahvalaMailParams = {
   nazivObjekta: string;
   zahvalaUrl: string; // zahvalaUrl(appUrl, jezik, slug, t) — link na /zahvala stranicu
   boja: string; // OBJEKT_BOJA — gumb
+  odjavaUrl?: string | null; // lib/odjava-zahvala odjavaUrl — sitni link u podnožju
 };
 
 // Vrati gotov HTML maila zahvale. BEZ koda bona — gost ga vidi na stranici.
@@ -124,6 +133,14 @@ export function renderZahvalaMail(p: ZahvalaMailParams): string {
         ${esc(t.potpisPozdrav)}<br/>
         ${esc(t.potpisIme)}
       </p>
+      ${
+        p.odjavaUrl
+          ? `<p style="margin-top:28px; font-size:12px; color:#8a8070;">
+        ${esc(t.odjavaText)}
+        <a href="${esc(p.odjavaUrl)}" style="color:#8a8070;">${esc(t.odjavaLink)}</a>
+      </p>`
+          : ""
+      }
   `;
 
   return mailWrapper({

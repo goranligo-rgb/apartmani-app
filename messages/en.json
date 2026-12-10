@@ -359,5 +359,12 @@
         "5 bedrooms"
       ]
     }
+  },
+  "Odjava": {
+    "naslov": "Unsubscribe from thank-you messages",
+    "uvod": "After your stay we send a short thank-you message with a voucher for your next visit (email and SMS). Please confirm if you no longer wish to receive them. Messages about future bookings (confirmations, arrival instructions, invoices) will still be sent.",
+    "gumb": "Unsubscribe me",
+    "gotovo": "You have been unsubscribed. We will no longer send you thank-you messages.",
+    "nevaljanLink": "This unsubscribe link is invalid or incomplete. Please contact us at rezervacije@malinska-stay.hr and we will unsubscribe you manually."
   }
 }

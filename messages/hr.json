@@ -359,5 +359,12 @@
         "5 spavaćih soba"
       ]
     }
+  },
+  "Odjava": {
+    "naslov": "Odjava od poruka zahvale",
+    "uvod": "Nakon boravka šaljemo kratku poruku zahvale s poklon-bonom za sljedeći dolazak (e-mail i SMS). Potvrdite ako ih više ne želite primati. Poruke vezane uz buduće rezervacije (potvrde, upute za dolazak, računi) i dalje ćete primati.",
+    "gumb": "Odjavi me",
+    "gotovo": "Odjavljeni ste. Poruke zahvale više vam nećemo slati.",
+    "nevaljanLink": "Link za odjavu nije valjan ili je nepotpun. Javite nam se na rezervacije@malinska-stay.hr i odjavit ćemo vas ručno."
   }
 }

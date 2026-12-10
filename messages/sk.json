@@ -359,5 +359,12 @@
         "5 spální"
       ]
     }
+  },
+  "Odjava": {
+    "naslov": "Odhlásenie zo správ s poďakovaním",
+    "uvod": "Po pobyte posielame krátku správu s poďakovaním a poukazom na ďalšiu návštevu (e-mail a SMS). Potvrďte, ak ich už nechcete dostávať. Správy k budúcim rezerváciám (potvrdenia, pokyny k príchodu, faktúry) budete dostávať naďalej.",
+    "gumb": "Odhlásiť",
+    "gotovo": "Boli ste odhlásení. Správy s poďakovaním vám už nebudeme posielať.",
+    "nevaljanLink": "Tento odkaz na odhlásenie je neplatný alebo neúplný. Napíšte nám na rezervacije@malinska-stay.hr a odhlásime vás ručne."
   }
 }

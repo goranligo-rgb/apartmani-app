@@ -2,9 +2,10 @@ type SendMailInput = {
   to: string;
   subject: string;
   html: string;
+  headers?: Record<string, string>; // npr. List-Unsubscribe
 };
 
-export async function sendMail({ to, subject, html }: SendMailInput) {
+export async function sendMail({ to, subject, html, headers }: SendMailInput) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.MAIL_FROM || "Apartmani <onboarding@resend.dev>";
 
@@ -26,6 +27,7 @@ export async function sendMail({ to, subject, html }: SendMailInput) {
       to,
       subject,
       html,
+      ...(headers ? { headers } : {}),
     }),
   });
 

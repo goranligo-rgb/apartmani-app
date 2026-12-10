@@ -9,6 +9,11 @@ import { rezerviraniJezik } from "@/lib/jezik";
 import { nazivToSlug } from "@/lib/objekti";
 import { osigurajPoklonBon } from "@/lib/poklonBon";
 import { startOfTodayInZagreb } from "@/lib/dates";
+import {
+  imaOdjavuZahvale,
+  odjavaOneClickUrl,
+  odjavaUrl,
+} from "@/lib/odjava-zahvala";
 
 export const dynamic = "force-dynamic";
 
@@ -96,6 +101,7 @@ export async function GET(request: Request) {
   let poslano = 0;
   let vecPoslano = 0;
   let nemaEmail = 0;
+  let odjavljen = 0;
   let nemaSlug = 0;
   let greske = 0;
   const detalji: Array<{ rezervacijaId: string; ishod: string }> = [];
@@ -111,6 +117,13 @@ export async function GET(request: Request) {
       if (!r.gost?.email) {
         nemaEmail++;
         detalji.push({ rezervacijaId: r.id, ishod: "NEMA_EMAILA" });
+        continue;
+      }
+
+      // Gost se odjavio od zahvala (oznaka BEZ_ZAHVALE) — bez maila.
+      if (imaOdjavuZahvale(r.gost.oznake)) {
+        odjavljen++;
+        detalji.push({ rezervacijaId: r.id, ishod: "ODJAVLJEN" });
         continue;
       }
 
@@ -135,12 +148,21 @@ export async function GET(request: Request) {
         nazivObjekta: r.jedinica.objekt.naziv,
         zahvalaUrl: zahvalaUrl(appUrl, jezik, slug, r.id),
         boja: OBJEKT_BOJA[slug],
+        odjavaUrl: odjavaUrl(appUrl, jezik, r.gost.id),
       });
 
       let mailStatus: "POSLANO" | "GRESKA" = "GRESKA";
       let mailGreska: string | null = null;
       try {
-        const res = await sendMail({ to: r.gost.email, subject, html });
+        const res = await sendMail({
+          to: r.gost.email,
+          subject,
+          html,
+          headers: {
+            "List-Unsubscribe": `<${odjavaOneClickUrl(appUrl, r.gost.id)}>`,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          },
+        });
         if (res.ok) mailStatus = "POSLANO";
         else mailGreska = res.error || "Greška kod slanja maila.";
       } catch (error: any) {
@@ -197,6 +219,7 @@ export async function GET(request: Request) {
     poslano,
     vecPoslano,
     nemaEmail,
+    odjavljen,
     nemaSlug,
     greske,
     detalji,

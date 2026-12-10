@@ -9,6 +9,7 @@ import { rezerviraniJezik } from "@/lib/jezik";
 import { nazivToSlug } from "@/lib/objekti";
 import { osigurajPoklonBon } from "@/lib/poklonBon";
 import { startOfTodayInZagreb } from "@/lib/dates";
+import { imaOdjavuZahvale } from "@/lib/odjava-zahvala";
 
 export const dynamic = "force-dynamic";
 
@@ -105,6 +106,7 @@ export async function GET(request: Request) {
   let poslano = 0;
   let vecPoslano = 0;
   let nemaTelefon = 0;
+  let odjavljen = 0;
   let nemaSlug = 0;
   let greske = 0;
   const detalji: Array<{ rezervacijaId: string; ishod: string }> = [];
@@ -114,6 +116,13 @@ export async function GET(request: Request) {
       if (r.whatsappPoruke.length > 0) {
         vecPoslano++;
         detalji.push({ rezervacijaId: r.id, ishod: "VEC_POSLANO" });
+        continue;
+      }
+
+      // Gost se odjavio od zahvala (link u mailu zahvale) — ni SMS.
+      if (imaOdjavuZahvale(r.gost?.oznake)) {
+        odjavljen++;
+        detalji.push({ rezervacijaId: r.id, ishod: "ODJAVLJEN" });
         continue;
       }
 
@@ -211,6 +220,7 @@ export async function GET(request: Request) {
     poslano,
     vecPoslano,
     nemaTelefon,
+    odjavljen,
     nemaSlug,
     greske,
     detalji,

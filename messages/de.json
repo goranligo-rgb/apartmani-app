@@ -359,5 +359,12 @@
         "5 Schlafzimmer"
       ]
     }
+  },
+  "Odjava": {
+    "naslov": "Abmeldung von Dankesnachrichten",
+    "uvod": "Nach Ihrem Aufenthalt senden wir eine kurze Dankesnachricht mit einem Gutschein für Ihren nächsten Besuch (E-Mail und SMS). Bitte bestätigen Sie, wenn Sie diese nicht mehr erhalten möchten. Nachrichten zu künftigen Buchungen (Bestätigungen, Anreiseinformationen, Rechnungen) erhalten Sie weiterhin.",
+    "gumb": "Abmelden",
+    "gotovo": "Sie wurden abgemeldet. Wir senden Ihnen keine Dankesnachrichten mehr.",
+    "nevaljanLink": "Dieser Abmeldelink ist ungültig oder unvollständig. Bitte schreiben Sie uns an rezervacije@malinska-stay.hr, dann melden wir Sie manuell ab."
   }
 }

@@ -359,5 +359,12 @@
         "5 camere da letto"
       ]
     }
+  },
+  "Odjava": {
+    "naslov": "Annulla l'iscrizione ai messaggi di ringraziamento",
+    "uvod": "Dopo il soggiorno inviamo un breve messaggio di ringraziamento con un buono per la prossima visita (e-mail e SMS). Conferma se non desideri più riceverli. I messaggi relativi a prenotazioni future (conferme, istruzioni per l'arrivo, fatture) continueranno a essere inviati.",
+    "gumb": "Annulla iscrizione",
+    "gotovo": "Iscrizione annullata. Non ti invieremo più messaggi di ringraziamento.",
+    "nevaljanLink": "Questo link non è valido o è incompleto. Scrivici a rezervacije@malinska-stay.hr e annulleremo l'iscrizione manualmente."
   }
 }

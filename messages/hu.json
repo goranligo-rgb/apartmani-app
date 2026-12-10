@@ -359,5 +359,12 @@
         "5 hálószoba"
       ]
     }
+  },
+  "Odjava": {
+    "naslov": "Leiratkozás a köszönőüzenetekről",
+    "uvod": "Tartózkodása után rövid köszönőüzenetet küldünk egy utalvánnyal a következő látogatáshoz (e-mail és SMS). Kérjük, erősítse meg, ha nem szeretne több ilyet kapni. A jövőbeli foglalásokkal kapcsolatos üzeneteket (visszaigazolások, érkezési tudnivalók, számlák) továbbra is megkapja.",
+    "gumb": "Leiratkozom",
+    "gotovo": "Sikeresen leiratkozott. Több köszönőüzenetet nem küldünk Önnek.",
+    "nevaljanLink": "Ez a leiratkozási link érvénytelen vagy hiányos. Írjon nekünk a rezervacije@malinska-stay.hr címre, és kézzel leiratkoztatjuk."
   }
 }

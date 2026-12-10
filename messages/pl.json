@@ -359,5 +359,12 @@
         "5 sypialni"
       ]
     }
+  },
+  "Odjava": {
+    "naslov": "Rezygnacja z wiadomości z podziękowaniem",
+    "uvod": "Po pobycie wysyłamy krótką wiadomość z podziękowaniem i bonem na kolejny przyjazd (e-mail i SMS). Potwierdź, jeśli nie chcesz ich już otrzymywać. Wiadomości dotyczące przyszłych rezerwacji (potwierdzenia, instrukcje przyjazdu, faktury) nadal będą wysyłane.",
+    "gumb": "Rezygnuję",
+    "gotovo": "Wypisano Cię. Nie będziemy już wysyłać wiadomości z podziękowaniem.",
+    "nevaljanLink": "Ten link jest nieprawidłowy lub niekompletny. Napisz do nas na rezervacije@malinska-stay.hr, a wypiszemy Cię ręcznie."
   }
 }

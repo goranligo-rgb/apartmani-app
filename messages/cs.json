@@ -359,5 +359,12 @@
         "5 ložnic"
       ]
     }
+  },
+  "Odjava": {
+    "naslov": "Odhlášení ze zpráv s poděkováním",
+    "uvod": "Po pobytu posíláme krátkou zprávu s poděkováním a poukazem na příští návštěvu (e-mail a SMS). Potvrďte, pokud je již nechcete dostávat. Zprávy k budoucím rezervacím (potvrzení, pokyny k příjezdu, faktury) budete dostávat i nadále.",
+    "gumb": "Odhlásit",
+    "gotovo": "Byli jste odhlášeni. Zprávy s poděkováním vám již nebudeme posílat.",
+    "nevaljanLink": "Tento odkaz pro odhlášení je neplatný nebo neúplný. Napište nám na rezervacije@malinska-stay.hr a odhlásíme vás ručně."
   }
 }
