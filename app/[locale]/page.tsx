@@ -98,7 +98,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section id="objekti" className="mx-auto max-w-7xl px-6 py-16">
+      <section id="objekti" className="mx-auto max-w-7xl scroll-mt-[204px] px-6 py-16 md:scroll-mt-[224px]">
         <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
           <div>
             <p className="mb-3 text-sm font-bold uppercase tracking-[0.28em] text-[#9b7a4c]">
