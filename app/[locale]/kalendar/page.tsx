@@ -65,78 +65,119 @@ export default async function KalendarPage(props: {
   const prevMonth = monthKey(addMonths(currentMonth, -1));
   const nextMonth = monthKey(addMonths(currentMonth, 1));
 
-  const jediniceRaw = await prisma.jedinica.findMany({
-    where: {
-      aktivna: true,
-    },
-    include: {
-      objekt: true,
-      cjenici: {
-        where: {
-          aktivno: true,
-        },
-        orderBy: {
-          datumOd: "asc",
-        },
-      },
-      rezervacije: {
-        // Whitelist statusa (vidi lib/zauzeca.ts) umjesto `not: "OTKAZANO"` —
-        // funkcionalno isto danas, ali eksplicitno + sigurno prema budućim
-        // statusima.
-        where: {
-          status: {
-            in: [...STATUSI_KOJI_ZAUZIMAJU],
-          },
-          obrisanoAt: null,
-        },
-        // Nikad `gost` ovdje — imena se za admina dohvaćaju zasebno ispod.
-        select: {
-          id: true,
-          status: true,
-          datumOd: true,
-          datumDo: true,
-          blokadaId: true,
-        },
-        orderBy: {
-          datumOd: "asc",
-        },
-      },
-      blokade: {
-        where: {
-          aktivna: true,
-        },
-        orderBy: {
-          datumOd: "asc",
-        },
-      },
-      blokadeVanjskogKalendara: {
-        orderBy: {
-          datumOd: "asc",
-        },
-      },
-    },
-    orderBy: [
-      { objekt: { naziv: "asc" } },
-      { sortOrder: "asc" },
-      { naziv: "asc" },
-    ],
-  });
+  // Samo termini od prije mjesec dana nadalje — starija povijest ne treba
+  // javnom kalendaru (prošli dani su ionako sivi i neodabirljivi).
+  const odDatuma = new Date();
+  odDatuma.setMonth(odDatuma.getMonth() - 1);
+  odDatuma.setHours(0, 0, 0, 0);
 
-  const dashboardSlikeRaw = await prisma.slikaObjekta.findMany({
-    where: {
-      aktivna: true,
-      prikaziNaDashboardu: true,
-      objektId: {
-        not: null,
+  const odDatumaFilter = { datumDo: { gte: odDatuma } };
+
+  const [jediniceRaw, dashboardSlikeRaw] = await Promise.all([
+    prisma.jedinica.findMany({
+      where: {
+        aktivna: true,
       },
-    },
-    include: {
-      objekt: true,
-    },
-    orderBy: {
-      sortOrder: "asc",
-    },
-  });
+      select: {
+        id: true,
+        naziv: true,
+        osnovniKapacitet: true,
+        dodatniKapacitet: true,
+        brojSpavacihSoba: true,
+        brojKupaona: true,
+        objekt: { select: { naziv: true } },
+        cjenici: {
+          where: {
+            aktivno: true,
+            ...odDatumaFilter,
+          },
+          select: {
+            id: true,
+            datumOd: true,
+            datumDo: true,
+            cijenaNocenja: true,
+            minimalniBoravak: true,
+          },
+          orderBy: {
+            datumOd: "asc",
+          },
+        },
+        rezervacije: {
+          // Whitelist statusa (vidi lib/zauzeca.ts) umjesto `not: "OTKAZANO"`.
+          where: {
+            status: {
+              in: [...STATUSI_KOJI_ZAUZIMAJU],
+            },
+            obrisanoAt: null,
+            ...odDatumaFilter,
+          },
+          // Nikad `gost` ovdje — imena se za admina dohvaćaju zasebno ispod.
+          select: {
+            id: true,
+            status: true,
+            datumOd: true,
+            datumDo: true,
+            blokadaId: true,
+          },
+          orderBy: {
+            datumOd: "asc",
+          },
+        },
+        blokade: {
+          where: {
+            aktivna: true,
+            ...odDatumaFilter,
+          },
+          select: {
+            id: true,
+            datumOd: true,
+            datumDo: true,
+            razlog: true,
+            izvor: true,
+          },
+          orderBy: {
+            datumOd: "asc",
+          },
+        },
+        blokadeVanjskogKalendara: {
+          where: odDatumaFilter,
+          select: {
+            id: true,
+            datumOd: true,
+            datumDo: true,
+            naslov: true,
+            izvor: true,
+          },
+          orderBy: {
+            datumOd: "asc",
+          },
+        },
+      },
+      orderBy: [
+        { objekt: { naziv: "asc" } },
+        { sortOrder: "asc" },
+        { naziv: "asc" },
+      ],
+    }),
+    prisma.slikaObjekta.findMany({
+      where: {
+        aktivna: true,
+        prikaziNaDashboardu: true,
+        objektId: {
+          not: null,
+        },
+      },
+      select: {
+        id: true,
+        url: true,
+        sortOrder: true,
+        objekt: { select: { naziv: true } },
+      },
+      orderBy: {
+        sortOrder: "asc",
+      },
+    }),
+  ]);
 
   const imenaGostiju = new Map<string, { ime: string; prezime: string }>();
 
