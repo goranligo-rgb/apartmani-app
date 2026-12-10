@@ -5,12 +5,13 @@ import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import SiteHeader from "@/components/SiteHeader";
+import HeroSlideshow from "@/components/HeroSlideshow";
 
 const fallbackHeroImages = [
-  "/images/hero1.jpg",
-  "/images/hero2.jpg",
-  "/images/hero3.jpg",
-  "/images/hero4.jpg",
+  "/images/hero1.webp",
+  "/images/hero2.webp",
+  "/images/hero3.webp",
+  "/images/hero4.webp",
 ];
 
 const OBJEKTI_KEYS = [
@@ -53,17 +54,7 @@ export default async function HomePage({
 
       {/* pt prati ukupnu visinu fiksnog headera (mobitel: 104 + ~36 lang + 64 grid = ~204). */}
       <section className="relative min-h-[86vh] overflow-hidden pt-[204px] md:pt-[224px]">
-        {heroImages.map((src, index) => (
-          <div
-            key={`${src}-${index}`}
-            className="absolute inset-0 bg-cover bg-center opacity-0"
-            style={{
-              backgroundImage: `url(${src})`,
-              animation: `heroFade ${heroImages.length * 6}s infinite`,
-              animationDelay: `${index * 6}s`,
-            }}
-          />
-        ))}
+        <HeroSlideshow images={heroImages} />
 
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/70" />
 
