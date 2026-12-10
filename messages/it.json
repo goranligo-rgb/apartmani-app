@@ -25,6 +25,27 @@
     "phone": "+385 98 700 415",
     "email": "rezervacije@malinska-stay.hr"
   },
+  "Kolacici": {
+    "tekst": "Utilizziamo cookie necessari per il funzionamento del sito. I cookie analitici e di marketing vengono utilizzati solo con il tuo consenso.",
+    "prihvatiSve": "Accetta tutti",
+    "odbaciSve": "Rifiuta tutti",
+    "prilagodi": "Personalizza",
+    "spremiOdabir": "Salva selezione",
+    "nuzni": "Necessari",
+    "nuzniOpis": "Indispensabili per il funzionamento del sito e delle prenotazioni. Non possono essere disattivati.",
+    "analitika": "Analitici",
+    "analitikaOpis": "Ci aiutano a capire come viene utilizzato il sito.",
+    "marketing": "Marketing",
+    "marketingOpis": "Utilizzati per mostrare annunci pertinenti.",
+    "uvijekUkljuceno": "sempre attivi",
+    "viseInfo": "Maggiori informazioni sui cookie",
+    "pravilaPrivatnosti": "Informativa sulla privacy",
+    "kolacici": "Cookie",
+    "postavkeKolacica": "Impostazioni cookie",
+    "naslovPrivatnost": "Informativa sulla privacy",
+    "naslovKolacici": "Cookie",
+    "uPripremi": "Il testo è in preparazione."
+  },
   "Kalendar": {
     "zauzeto": "Occupato"
   },
