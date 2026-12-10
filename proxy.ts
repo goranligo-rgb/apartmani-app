@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
+import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "./lib/admin-session";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -16,7 +17,7 @@ function isInternal(pathname: string) {
   );
 }
 
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (pathname.startsWith("/api/")) {
@@ -32,9 +33,9 @@ export function proxy(req: NextRequest) {
   }
 
   if (isInternal(pathname)) {
-    const session = req.cookies.get("admin_session_v3")?.value;
+    const session = req.cookies.get(ADMIN_SESSION_COOKIE)?.value;
 
-    if (session !== "ok") {
+    if (!(await verifyAdminSessionToken(session))) {
       return NextResponse.redirect(new URL("/admin/login", req.url));
     }
 

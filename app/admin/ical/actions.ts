@@ -66,6 +66,8 @@ export async function syncSveKalendare(formData: FormData) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        // /api/ical/sync je zaštićen CRON_SECRET-om (server→server poziv).
+        Authorization: `Bearer ${process.env.CRON_SECRET ?? ""}`,
       },
       body: JSON.stringify({
         kalendarId: kalendarId || undefined,

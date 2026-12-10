@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { cronAuthOk } from "@/lib/cron-auth";
+import { adminSessionOk } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { startOfTodayInZagreb } from "@/lib/dates";
 
@@ -210,12 +212,22 @@ async function runSync(kalendarId?: string) {
   };
 }
 
-export async function GET() {
+// GET = Vercel cron (svakih 5 min) → CRON_SECRET.
+export async function GET(request: Request) {
+  if (!cronAuthOk(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const result = await runSync();
   return NextResponse.json(result);
 }
 
+// POST = ručni sync iz admina (server action šalje CRON_SECRET) ili admin sesija.
 export async function POST(req: Request) {
+  if (!cronAuthOk(req) && !(await adminSessionOk())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   let kalendarId = "";
 
   try {

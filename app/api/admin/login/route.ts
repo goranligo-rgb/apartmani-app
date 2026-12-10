@@ -1,4 +1,9 @@
 import { NextResponse } from "next/server";
+import {
+  ADMIN_SESSION_COOKIE,
+  ADMIN_SESSION_MAX_AGE_S,
+  createAdminSessionToken,
+} from "@/lib/admin-session";
 
 export async function POST(request: Request) {
   const formData = await request.formData();
@@ -21,16 +26,26 @@ export async function POST(request: Request) {
     );
   }
 
+  const token = await createAdminSessionToken();
+
+  if (!token) {
+    console.error("ADMIN LOGIN: ADMIN_SESSION_SECRET nije postavljen (min. 32 znaka).");
+    return NextResponse.redirect(
+      new URL("/admin/login?error=1", request.url),
+      { status: 303 }
+    );
+  }
+
   const response = NextResponse.redirect(new URL("/admin", request.url), {
     status: 303,
   });
 
-  response.cookies.set("admin_session_v3", "ok", {
+  response.cookies.set(ADMIN_SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: ADMIN_SESSION_MAX_AGE_S,
   });
 
   return response;
