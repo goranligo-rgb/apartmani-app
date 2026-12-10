@@ -160,19 +160,45 @@ async function obradiPlacanjeAkoTreba(placanjeId: string, sessionId?: string) {
 
   let paymentIntentId = placanje.paymentIntentId || null;
 
-  if (sessionId) {
-    const session = await stripe.checkout.sessions.retrieve(sessionId);
+  // Ništa (status PLACENO, račun, mailovi, prijelaz rezervacije) se ne radi
+  // samo zato što je netko otvorio URL s placanjeId. Ako plaćanje u bazi još
+  // nije PLACENO, Stripe mora potvrditi da je session_id baš za ovo plaćanje
+  // i da je novac autoriziran (POTVRDA_REZERVACIJE) odnosno naplaćen (ostalo).
+  if (placanje.status !== "PLACENO") {
+    if (!sessionId) return placanje;
 
-    if (typeof session.payment_intent === "string") {
-      paymentIntentId = session.payment_intent;
+    let session;
+    try {
+      session = await stripe.checkout.sessions.retrieve(sessionId);
+    } catch (err) {
+      console.error("USPJEH: Stripe session nije dohvaćen", sessionId, err);
+      return placanje;
+    }
 
-      const intent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    const pripadaPlacanju =
+      session.metadata?.placanjeId === placanje.id ||
+      (!!placanje.providerId && session.id === placanje.providerId);
 
-      if (
-        intent.status === "requires_capture" &&
-        placanje.tip !== "POTVRDA_REZERVACIJE"
-      ) {
-        await stripe.paymentIntents.capture(paymentIntentId);
+    if (!pripadaPlacanju || typeof session.payment_intent !== "string") {
+      console.error("USPJEH: session ne pripada plaćanju", sessionId, placanje.id);
+      return placanje;
+    }
+
+    paymentIntentId = session.payment_intent;
+
+    let intent = await stripe.paymentIntents.retrieve(paymentIntentId);
+
+    if (placanje.tip === "POTVRDA_REZERVACIJE") {
+      if (intent.status !== "requires_capture" && intent.status !== "succeeded") {
+        return placanje;
+      }
+    } else {
+      if (intent.status === "requires_capture") {
+        intent = await stripe.paymentIntents.capture(paymentIntentId);
+      }
+
+      if (intent.status !== "succeeded") {
+        return placanje;
       }
     }
   }
@@ -472,6 +498,37 @@ export default async function PlacanjeUspjehPage({
   }
 
   const r = placanje.rezervacija;
+
+  // Stripe nije potvrdio uplatu (ili URL nije došao sa Stripea) — bez
+  // "uspješno" poruke i bez podataka rezervacije.
+  const potvrdjeno =
+    placanje.status === "PLACENO" ||
+    (placanje.tip === "POTVRDA_REZERVACIJE" && r.status !== "UPIT");
+
+  if (!potvrdjeno) {
+    return (
+      <main className="min-h-screen bg-[#f4efe6] px-4 py-10">
+        <div className="mx-auto max-w-xl bg-white p-8 shadow">
+          <h1 className="text-3xl font-black text-[#2e2923]">
+            Plaćanje još nije potvrđeno
+          </h1>
+
+          <p className="mt-4 text-[#7b7165]">
+            Nismo zaprimili potvrdu plaćanja. Ako je iznos terećen, javite nam se
+            na rezervacije@malinska-stay.hr ili +385 98 700 415.
+          </p>
+
+          <Link
+            href="/"
+            className="mt-6 inline-block bg-[#c79a57] px-6 py-3 font-black text-white"
+          >
+            Povratak na početnu
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   const gostIme = `${r.gost?.ime || "Gost"} ${r.gost?.prezime || ""}`.trim();
 
   return (
