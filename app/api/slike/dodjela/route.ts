@@ -1,3 +1,4 @@
+import { adminSessionOk } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -20,6 +21,10 @@ async function sljedeciSortOrder(objektId: string): Promise<number> {
 }
 
 export async function POST(req: Request) {
+  if (!(await adminSessionOk())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const body = await req.json();
 
