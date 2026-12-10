@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { cronAuthOk } from "@/lib/cron-auth";
 import { prisma } from "@/lib/prisma";
-import { Resend } from "resend";
+import { posaljiResend } from "@/lib/resend-posalji";
+import { startOfTodayInZagreb } from "@/lib/dates";
 import {
   dohvatiPrijevode,
   odaberiJezikMaila,
@@ -9,7 +10,6 @@ import {
 } from "@/lib/mailovi";
 import { rezerviraniJezik } from "@/lib/jezik";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const BCC_EMAIL = process.env.MAIL_BCC || "goran@malinska-stay.hr";
 
 function getMailFrom() {
@@ -79,22 +79,26 @@ export async function GET(request: Request) {
     const danaPrijeDolaska =
       postavke?.danaPrijeDolaskaSlanjeOstatka ?? 7;
 
-    const danas = new Date();
-
-    const datumDolaska = new Date();
-    datumDolaska.setDate(danas.getDate() + danaPrijeDolaska);
-    datumDolaska.setHours(0, 0, 0, 0);
+    // Šalje se čim je danas >= (dolazak − N), a ne samo točno na taj dan —
+    // ako cron neki dan ne prođe (ili je rezervacija nastala kasnije),
+    // podsjetnik ide sljedeći put. Prozor: dolazak od danas (Zagreb) do
+    // danas + N (uključivo). Već prošli dolasci se ne podsjećaju.
+    const danas = startOfTodayInZagreb();
+    const datumDolaska = new Date(danas);
+    datumDolaska.setUTCDate(danas.getUTCDate() + danaPrijeDolaska);
 
     const danPoslije = new Date(datumDolaska);
-    danPoslije.setDate(datumDolaska.getDate() + 1);
+    danPoslije.setUTCDate(datumDolaska.getUTCDate() + 1);
 
     const baseUrl = await getAppUrl();
 
     const rezervacije = await prisma.rezervacija.findMany({
       where: {
-        status: "POTVRDENO",
+        // CEKA_OSTATAK = akontacija plaćena, čeka se ostatak (prije se nije
+        // podsjećalo). Ručno poslan zahtjev bilježi ZAHTJEV_OSTATAK → bez duplih.
+        status: { in: ["POTVRDENO", "CEKA_OSTATAK"] },
         datumOd: {
-          gte: datumDolaska,
+          gte: danas,
           lt: danPoslije,
         },
       },
@@ -109,6 +113,7 @@ export async function GET(request: Request) {
     });
 
     let poslano = 0;
+    let greske = 0;
 
     for (const r of rezervacije) {
       if (!r.gost?.email) continue;
@@ -117,6 +122,8 @@ export async function GET(request: Request) {
         where: {
           rezervacijaId: r.id,
           tip: "ZAHTJEV_OSTATAK",
+          // samo USPJEŠNO poslan blokira; neuspjeli (GRESKA) se pokuša ponovno
+          status: "POSLANO",
         },
       });
 
@@ -155,12 +162,7 @@ export async function GET(request: Request) {
       const jezik = odaberiJezikMaila(rezerviraniJezik(r.gost));
       const t = dohvatiPrijevode(jezik).podsjetnikOstatak;
 
-      await resend.emails.send({
-        from: getMailFrom(),
-        to: r.gost.email,
-        bcc: [BCC_EMAIL],
-        subject: t.subject,
-        html: mailWrapper({
+      const html = mailWrapper({
           title: t.title,
           subtitle: t.subtitle,
           children: `
@@ -197,7 +199,14 @@ export async function GET(request: Request) {
        ${t.zavrsetak}
             </p>
           `,
-        }),
+      });
+
+      const rezultat = await posaljiResend({
+        from: getMailFrom(),
+        to: r.gost.email,
+        bcc: [BCC_EMAIL],
+        subject: t.subject,
+        html,
       });
 
       await prisma.emailLog.create({
@@ -206,7 +215,19 @@ export async function GET(request: Request) {
           to: r.gost.email,
           subject: t.subject,
           tip: "ZAHTJEV_OSTATAK",
+          status: rezultat.ok ? "POSLANO" : "GRESKA",
+          greska: rezultat.ok ? null : rezultat.greska,
         },
+      });
+
+      if (!rezultat.ok) {
+        greske++;
+        continue;
+      }
+
+      await prisma.rezervacija.update({
+        where: { id: r.id },
+        data: { zadnjiPodsjetnikOstatkaAt: new Date() },
       });
 
       poslano++;
@@ -218,6 +239,7 @@ export async function GET(request: Request) {
       datumDolaska,
       pronadeno: rezervacije.length,
       poslano,
+      greske,
     });
   } catch (err) {
     console.error(err);
