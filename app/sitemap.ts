@@ -56,6 +56,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   });
 
+  const dozivljajiAlternates = buildAlternates("/dozivljaji");
+  for (const loc of routing.locales) {
+    entries.push({
+      url: localized("/dozivljaji", loc),
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+      alternates: { languages: dozivljajiAlternates },
+    });
+  }
+
   entries.push({
     url: `${BASE_URL}/rezervacije/nova`,
     lastModified: now,

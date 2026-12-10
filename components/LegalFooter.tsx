@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { tekstZa } from "@/config/vino-dozivljaji";
 import { Link } from "@/i18n/navigation";
 import { otvoriPostavkeKolacica } from "@/lib/consent";
 
@@ -8,6 +9,7 @@ import { otvoriPostavkeKolacica } from "@/lib/consent";
 // app/[locale]/layout.tsx). Admin, /placanje i /jedinice ih nemaju.
 export default function LegalFooter() {
   const t = useTranslations("Kolacici");
+  const locale = useLocale();
 
   return (
     <nav
@@ -16,6 +18,11 @@ export default function LegalFooter() {
       style={{ fontFamily: "Calibri, Segoe UI, Arial, sans-serif" }}
     >
       <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+        <li>
+          <Link href="/dozivljaji" className="hover:text-white hover:underline">
+            {tekstZa(locale).nav}
+          </Link>
+        </li>
         <li>
           <Link href="/privatnost" className="hover:text-white hover:underline">
             {t("pravilaPrivatnosti")}
