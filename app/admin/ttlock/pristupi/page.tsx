@@ -1,3 +1,5 @@
+import { adminSessionOk } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
@@ -5,6 +7,9 @@ export const dynamic = "force-dynamic";
 
 async function dodajOsobu(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const ime = String(formData.get("ime") || "").trim();
     const prezime = String(formData.get("prezime") || "").trim();
@@ -38,6 +43,9 @@ async function dodajOsobu(formData: FormData) {
 async function poveziBravu(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const pristupId = String(formData.get("pristupId") || "");
     const bravaId = String(formData.get("bravaId") || "");
 
@@ -63,6 +71,9 @@ async function poveziBravu(formData: FormData) {
 async function makniBravu(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const id = String(formData.get("id") || "");
 
     if (!id) return;
@@ -76,6 +87,9 @@ async function makniBravu(formData: FormData) {
 
 async function obrisiOsobu(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const id = String(formData.get("id") || "");
 

@@ -1,10 +1,14 @@
 "use server";
 
+import { adminSessionOk } from "@/lib/admin-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
 export async function spremiVanjskiKalendar(formData: FormData) {
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
+
   const jedinicaId = String(formData.get("jedinicaId") || "");
   const naziv = String(formData.get("naziv") || "Booking.com").trim();
   const icalUrl = String(formData.get("icalUrl") || "").trim();
@@ -41,6 +45,9 @@ export async function spremiVanjskiKalendar(formData: FormData) {
 }
 
 export async function obrisiVanjskiKalendar(formData: FormData) {
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
+
   const kalendarId = String(formData.get("kalendarId") || "");
 
   if (!kalendarId) {
@@ -56,6 +63,9 @@ export async function obrisiVanjskiKalendar(formData: FormData) {
 }
 
 export async function syncSveKalendare(formData: FormData) {
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
+
   const kalendarId = String(formData.get("kalendarId") || "");
 
   const baseUrl =

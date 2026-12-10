@@ -1,10 +1,14 @@
 "use server";
 
+import { adminSessionOk } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export async function spremiPostavkeRacuna(formData: FormData) {
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
+
   const objektId = String(formData.get("objektId") || "");
 
   if (!objektId) {

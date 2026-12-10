@@ -1,3 +1,4 @@
+import { adminSessionOk } from "@/lib/admin-auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -560,6 +561,9 @@ export default async function NovaAdminRezervacijaPage({
 
   async function kreirajAdminRezervaciju(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const jedinicaId = String(formData.get("jedinicaId") || "");
     const datumOdRaw = String(formData.get("datumOd") || "");

@@ -1,3 +1,5 @@
+import { adminSessionOk } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { zagrebWallClockToInstant, formatZagreb } from "@/lib/dates";
 import { obrisiTtlockSifru } from "@/lib/ttlock";
@@ -133,6 +135,9 @@ async function osigurajTtlockSifreZaRezervacije() {
 async function spremiSifru(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const sifraRaw = String(formData.get("sifra") || "").trim();
     const ulazVrijeme = String(formData.get("ulazVrijeme") || "16:00");
@@ -196,6 +201,9 @@ async function spremiSifru(formData: FormData) {
 
 async function posaljiSifruGostu(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     if (!rezervacijaId) return;
@@ -273,6 +281,9 @@ async function posaljiSifruGostu(formData: FormData) {
 
 async function obrisiSifre(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     if (!rezervacijaId) return;

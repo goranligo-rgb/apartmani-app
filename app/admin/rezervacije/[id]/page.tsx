@@ -1,3 +1,4 @@
+import { adminSessionOk } from "@/lib/admin-auth";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -495,6 +496,9 @@ export default async function RezervacijaDetaljPage({
   async function odbijRezervaciju(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
 
     const r = await prisma.rezervacija.findUnique({
@@ -660,6 +664,9 @@ export default async function RezervacijaDetaljPage({
   async function evidentirajUplatu(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const iznos = parseAmount(formData.get("iznos"));
     const tip = String(formData.get("tip") || "AKONTACIJA") as
@@ -725,6 +732,9 @@ export default async function RezervacijaDetaljPage({
 
   async function kreirajZahtjevZaUplatu(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const iznos = parseAmount(formData.get("iznos"));
@@ -908,6 +918,9 @@ export default async function RezervacijaDetaljPage({
   async function spremiECheckinLink(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     if (!rezervacijaId) return;
 
@@ -924,6 +937,9 @@ export default async function RezervacijaDetaljPage({
 
   async function posaljiSmsGostu(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const tekst = String(formData.get("tekst") || "").trim();
@@ -1006,6 +1022,9 @@ export default async function RezervacijaDetaljPage({
 
   async function posaljiWelcomeMail(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const jezikRaw = String(formData.get("jezik") || "");
@@ -1099,6 +1118,9 @@ export default async function RezervacijaDetaljPage({
   async function posaljiZahvalaMail(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     if (!rezervacijaId) throw new Error("Nedostaje ID rezervacije.");
 
@@ -1172,6 +1194,9 @@ export default async function RezervacijaDetaljPage({
   // normalizirajE164. Loga WhatsappPoruka(tip: ZAHVALA, pun tekst) + promjenu.
   async function posaljiZahvalaSms(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     if (!rezervacijaId) throw new Error("Nedostaje ID rezervacije.");
@@ -1253,6 +1278,9 @@ export default async function RezervacijaDetaljPage({
 
   async function generirajRacun(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const iznos = parseAmount(formData.get("iznos"));
@@ -1347,6 +1375,9 @@ export default async function RezervacijaDetaljPage({
   async function potvrdiStorno(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const razlog = String(formData.get("razlog") || "").trim();
     const potvrda = String(formData.get("potvrda") || "")
@@ -1415,6 +1446,9 @@ export default async function RezervacijaDetaljPage({
 
   async function spremiGosta(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const gostId = String(formData.get("gostId") || "");
@@ -1512,6 +1546,9 @@ export default async function RezervacijaDetaljPage({
   async function spremiBrojOsoba(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const brojOsoba = Number.parseInt(
       String(formData.get("brojOsoba") || "").trim(),
@@ -1567,6 +1604,9 @@ export default async function RezervacijaDetaljPage({
 
   async function spremiTtlockPristup(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const sifraRaw = String(formData.get("sifra") || "").replace(/\D/g, "").slice(0, 4);
@@ -1632,6 +1672,9 @@ export default async function RezervacijaDetaljPage({
   async function posaljiTtlockNaBrave(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
 
     const sifre = await prisma.rezervacijaTtlockSifra.findMany({
@@ -1691,6 +1734,9 @@ export default async function RezervacijaDetaljPage({
 
   async function obrisiAdminRezervaciju(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const rezervacijaId = String(formData.get("rezervacijaId") || "");
     const potvrda = String(formData.get("potvrdaBrisanja") || "")
@@ -2854,6 +2900,9 @@ export default async function RezervacijaDetaljPage({
                       <form
                         action={async () => {
                           "use server";
+
+                          // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+                          if (!(await adminSessionOk())) redirect("/admin/login");
 
                           // Pozovi logiku slanja in-process — bez fetcha na
                           // zaštićenu rutu (server fetch ne nosi admin cookie →

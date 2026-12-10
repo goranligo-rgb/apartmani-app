@@ -1,3 +1,5 @@
+import { adminSessionOk } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -23,6 +25,9 @@ export default async function ObrisaneRezervacijePage() {
 
   async function obnovi(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const id = String(formData.get("id") || "");
 

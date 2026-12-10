@@ -1,11 +1,16 @@
 "use server";
 
+import { adminSessionOk } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY!);
 
 export async function sendCiscenjeEmail(formData: FormData) {
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
+
   try {
     const narudzbaId = String(formData.get("narudzbaId"));
 

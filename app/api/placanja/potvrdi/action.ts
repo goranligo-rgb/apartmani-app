@@ -1,9 +1,14 @@
 "use server";
 
+import { adminSessionOk } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 
 export async function potvrdiPlacanje(placanjeId: string) {
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
+
   const placanje = await prisma.placanje.findUnique({
     where: { id: placanjeId },
   });

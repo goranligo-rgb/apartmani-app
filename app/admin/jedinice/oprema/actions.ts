@@ -1,9 +1,13 @@
 "use server";
 
+import { adminSessionOk } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 
 export async function spremiOpremuJedinice(formData: FormData) {
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
+
   const jedinicaId = String(formData.get("jedinicaId") || "");
 
   if (!jedinicaId) {

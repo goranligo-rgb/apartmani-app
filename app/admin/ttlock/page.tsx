@@ -1,3 +1,5 @@
+import { adminSessionOk } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
@@ -20,6 +22,9 @@ function privremeniLockId(naziv: string) {
 
 async function dodajOsnovneBrave() {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const brave = [
         { naziv: "Marty glavni ulaz", lockId: "MARTY-GLAVNI-ULAZ", tip: "GLAVNI_ULAZ", objektNaziv: "Marty" },
@@ -62,6 +67,9 @@ async function dodajOsnovneBrave() {
 async function dodajBravu(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const naziv = String(formData.get("naziv") || "").trim();
     const lockIdRaw = String(formData.get("lockId") || "").trim();
     const tip = String(formData.get("tip") || "VRATA_JEDINICE");
@@ -98,6 +106,9 @@ async function dodajBravu(formData: FormData) {
 async function urediBravu(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const id = String(formData.get("id") || "");
     const naziv = String(formData.get("naziv") || "").trim();
     const lockIdRaw = String(formData.get("lockId") || "").trim();
@@ -128,6 +139,9 @@ async function urediBravu(formData: FormData) {
 async function poveziBravu(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const jedinicaId = String(formData.get("jedinicaId") || "");
     const bravaId = String(formData.get("bravaId") || "");
     const glavnaZaJedinicu = formData.get("glavnaZaJedinicu") === "true";
@@ -157,6 +171,9 @@ async function poveziBravu(formData: FormData) {
 async function ukloniPoveznicu(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const id = String(formData.get("id") || "");
     if (!id) return;
 
@@ -169,6 +186,9 @@ async function ukloniPoveznicu(formData: FormData) {
 
 async function obrisiBravu(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const id = String(formData.get("id") || "");
     if (!id) return;

@@ -1,3 +1,4 @@
+import { adminSessionOk } from "@/lib/admin-auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -338,6 +339,9 @@ export default async function AdminPosebnePrilikePage({
   async function kreirajPosebnuPriliku(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const jedinicaId = String(formData.get("jedinicaId") || "");
     const naziv = String(formData.get("naziv") || "Posebna prilika").trim();
     const opis = String(formData.get("opis") || "").trim();
@@ -430,6 +434,9 @@ export default async function AdminPosebnePrilikePage({
   async function promijeniAktivnost(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const id = String(formData.get("id") || "");
     const aktivna = String(formData.get("aktivna") || "") === "true";
 
@@ -450,6 +457,9 @@ export default async function AdminPosebnePrilikePage({
   async function promijeniWebPrikaz(formData: FormData) {
     "use server";
 
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
     const id = String(formData.get("id") || "");
     const prikaziNaWebu = String(formData.get("prikaziNaWebu") || "") === "true";
 
@@ -469,6 +479,9 @@ export default async function AdminPosebnePrilikePage({
 
   async function obrisiPosebnuPriliku(formData: FormData) {
     "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
 
     const id = String(formData.get("id") || "");
 

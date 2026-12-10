@@ -1,10 +1,14 @@
 "use server";
 
+import { adminSessionOk } from "@/lib/admin-auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
 export async function obrisiTestRezervacije(formData: FormData) {
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
+
   const potvrda = String(formData.get("potvrda") || "")
     .trim()
     .toUpperCase();

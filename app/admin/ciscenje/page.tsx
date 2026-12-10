@@ -22,6 +22,9 @@ export const dynamic = "force-dynamic";
 async function spremiPostavke(formData: FormData) {
   "use server";
 
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
+
   const naziv = String(formData.get("naziv") || "").trim();
   const email = String(formData.get("email") || "").trim();
   const ccEmails = String(formData.get("ccEmails") || "").trim();
@@ -219,6 +222,9 @@ async function spremiVrijemeCiscenja(formData: FormData) {
 async function posaljiOdmah() {
   "use server";
 
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
+
   const result = await generirajINaPosalji();
 
   if (result?.error) {
@@ -242,6 +248,9 @@ async function posaljiOdmah() {
 // šalje CIJELI prozor [danas, +brojDana] kao prije (može duplirati već poslano).
 async function posaljiPuniPlan() {
   "use server";
+
+  // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+  if (!(await adminSessionOk())) redirect("/admin/login");
 
   const result = await generirajINaPosalji({ ignorirajKursor: true });
 
