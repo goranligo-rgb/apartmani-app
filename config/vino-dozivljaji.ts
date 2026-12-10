@@ -8,8 +8,8 @@ import type { Locale } from "@/i18n/routing";
 
 const SB = "https://ecusaamenaodaimcmrda.supabase.co/storage/v1/object/public/slike/uploads/";
 
-// TODO: URL vinarije Kostanjevec (gumb na /dozivljaji, otvara se u novom tabu).
-export const VINARIJA_URL: string | null = null;
+// URL vinarije Kostanjevec (gumb na /dozivljaji, otvara se u novom tabu).
+export const VINARIJA_URL: string | null = "https://vinarija-kostanjevec.hr";
 
 export const FOTO = {
   // TODO: prava fotografija vinograda (privremeno: terasa Marty s pogledom na more).
