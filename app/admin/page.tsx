@@ -272,6 +272,13 @@ export default async function AdminPage() {
       badge: "Upload",
     },
     {
+      title: "Naslovne slike",
+      opis: "Koja slika ide gdje: hero početne, objekata i rezervacija, kartice, kalendar, og:image.",
+      href: "/admin/naslovne-slike",
+      icon: "🏞️",
+      badge: "Raspored",
+    },
+    {
       title: "Oprema jedinica",
       opis: "Sadržaj svake jedinice: klima, WiFi, TV, terasa, parking i ostalo.",
       href: "/admin/jedinice/oprema",

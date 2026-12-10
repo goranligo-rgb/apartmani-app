@@ -1119,3 +1119,11 @@ model TtlockPristupBrava {
   @@index([pristupId])
   @@index([bravaId])
 }
+// Postavke javne stranice (ključ → JSON vrijednost). Tablica kreirana ručno
+// SQL-om u Supabaseu (RLS uključen, pristup samo kroz server/Prismu).
+// Npr. "slike.pocetna.hero" → ["<SlikaObjekta.id>", ...] (redoslijed = prikaz).
+model PostavkaStranice {
+  kljuc      String   @id
+  vrijednost Json
+  updatedAt  DateTime @default(now()) @updatedAt
+}
