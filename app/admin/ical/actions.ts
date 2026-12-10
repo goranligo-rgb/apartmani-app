@@ -71,6 +71,10 @@ export async function syncSveKalendare(formData: FormData) {
   const baseUrl =
     process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
+  // redirect() baca posebnu iznimku (NEXT_REDIRECT) → NE smije biti unutar
+  // try/catch, inače catch "uhvati" i uspješan redirect pa sync uvijek
+  // završi na ?error=1. Ishod se zato samo zabilježi, a redirect je na kraju.
+  let uspjeh = false;
   try {
     const res = await fetch(`${baseUrl}/api/ical/sync`, {
       method: "POST",
@@ -85,15 +89,17 @@ export async function syncSveKalendare(formData: FormData) {
       cache: "no-store",
     });
 
-    if (!res.ok) {
+    if (res.ok) {
+      uspjeh = true;
+    } else {
       console.error("SYNC ERROR:", await res.text());
-      redirect("/admin/ical?error=1");
     }
-
-    revalidatePath("/admin/ical");
-    redirect("/admin/ical?synced=1");
   } catch (err) {
     console.error("SYNC EXCEPTION:", err);
-    redirect("/admin/ical?error=1");
   }
+
+  if (!uspjeh) redirect("/admin/ical?error=1");
+
+  revalidatePath("/admin/ical");
+  redirect("/admin/ical?synced=1");
 }
