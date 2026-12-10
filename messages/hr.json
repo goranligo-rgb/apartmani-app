@@ -44,7 +44,10 @@
     "postavkeKolacica": "Postavke kolačića",
     "naslovPrivatnost": "Pravila privatnosti",
     "naslovKolacici": "Kolačići",
-    "uPripremi": "Tekst je u pripremi."
+    "uPripremi": "Tekst je u pripremi.",
+    "kartaBezPristanka": "Karta (Google Maps) učitava se samo uz pristanak na marketinške kolačiće jer Google pritom postavlja svoje kolačiće.",
+    "ucitajKartu": "Učitaj kartu",
+    "otvoriUGoogleMapsu": "Otvori u Google Mapsu"
   },
   "Kalendar": {
     "zauzeto": "Zauzeto"

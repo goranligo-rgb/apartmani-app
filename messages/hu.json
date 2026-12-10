@@ -44,7 +44,10 @@
     "postavkeKolacica": "Süti beállítások",
     "naslovPrivatnost": "Adatvédelmi szabályzat",
     "naslovKolacici": "Sütik",
-    "uPripremi": "A szöveg előkészítés alatt áll."
+    "uPripremi": "A szöveg előkészítés alatt áll.",
+    "kartaBezPristanka": "A térkép (Google Maps) csak a marketing sütikhez adott hozzájárulással töltődik be, mert a Google saját sütiket helyez el.",
+    "ucitajKartu": "Térkép betöltése",
+    "otvoriUGoogleMapsu": "Megnyitás a Google Térképben"
   },
   "Kalendar": {
     "zauzeto": "Foglalt"

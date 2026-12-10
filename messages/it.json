@@ -44,7 +44,10 @@
     "postavkeKolacica": "Impostazioni cookie",
     "naslovPrivatnost": "Informativa sulla privacy",
     "naslovKolacici": "Cookie",
-    "uPripremi": "Il testo è in preparazione."
+    "uPripremi": "Il testo è in preparazione.",
+    "kartaBezPristanka": "La mappa (Google Maps) viene caricata solo con il consenso ai cookie di marketing, perché Google imposta i propri cookie.",
+    "ucitajKartu": "Carica mappa",
+    "otvoriUGoogleMapsu": "Apri in Google Maps"
   },
   "Kalendar": {
     "zauzeto": "Occupato"

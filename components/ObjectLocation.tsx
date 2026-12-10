@@ -1,3 +1,5 @@
+import KartaUzPristanak from "./KartaUzPristanak";
+
 type Props = {
   address: string;
   title?: string;
@@ -33,14 +35,10 @@ export default function ObjectLocation({ address, title }: Props) {
 
       <div className="mt-5 grid items-stretch gap-5 md:grid-cols-3">
         <div className="overflow-hidden border border-[#e4d6c0] bg-white shadow-[0_12px_35px_rgba(0,0,0,0.08)] md:col-span-2 md:h-full">
-          <iframe
-            src={embedUrl}
+          <KartaUzPristanak
+            embedUrl={embedUrl}
+            mapSearchUrl={mapSearchUrl}
             title={`Karta lokacije: ${address}`}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="block h-48 w-full md:h-full"
-            style={{ border: 0 }}
-            allowFullScreen
           />
         </div>
 

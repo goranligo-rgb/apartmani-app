@@ -44,7 +44,10 @@
     "postavkeKolacica": "Nastavenia cookies",
     "naslovPrivatnost": "Zásady ochrany osobných údajov",
     "naslovKolacici": "Cookies",
-    "uPripremi": "Text sa pripravuje."
+    "uPripremi": "Text sa pripravuje.",
+    "kartaBezPristanka": "Mapa (Google Maps) sa načíta iba so súhlasom s marketingovými cookies, pretože Google ukladá vlastné cookies.",
+    "ucitajKartu": "Načítať mapu",
+    "otvoriUGoogleMapsu": "Otvoriť v Mapách Google"
   },
   "Kalendar": {
     "zauzeto": "Obsadené"
