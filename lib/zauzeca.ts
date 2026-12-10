@@ -123,3 +123,59 @@ export function jeSlobodno(p: Preklapanja): boolean {
 export async function jedinicaJeSlobodna(args: PronadiArgs): Promise<boolean> {
   return jeSlobodno(await pronadiPreklapanja(args));
 }
+
+type Termin = { jedinicaId: string; datumOd: Date; datumDo: Date };
+
+/**
+ * Skupna verzija `jedinicaJeSlobodna` za više termina odjednom: 3 upita
+ * ukupno (umjesto 3 po terminu). Ista pravila kao `pronadiPreklapanja`:
+ * isti status whitelist i filteri, SQL prefilter preko unije svih termina,
+ * pa po terminu isti naivni prefilter + `isRezervacijaOverlap`
+ * (normalizeToNoon, same-day turnover nije sukob).
+ * Vraća boolean po terminu, istim redom.
+ */
+export async function slobodniTermini(termini: Termin[]): Promise<boolean[]> {
+  if (termini.length === 0) return [];
+
+  const jedinicaIds = [...new Set(termini.map((t) => t.jedinicaId))];
+  const minOd = new Date(Math.min(...termini.map((t) => t.datumOd.getTime())));
+  const maxDo = new Date(Math.max(...termini.map((t) => t.datumDo.getTime())));
+
+  const sqlPrefilter = {
+    jedinicaId: { in: jedinicaIds },
+    datumOd: { lt: maxDo },
+    datumDo: { gt: minOd },
+  };
+
+  const [rez, rucne, vanjske] = await Promise.all([
+    prisma.rezervacija.findMany({
+      where: {
+        status: { in: [...STATUSI_KOJI_ZAUZIMAJU] },
+        obrisanoAt: null,
+        ...sqlPrefilter,
+      },
+      select: { jedinicaId: true, datumOd: true, datumDo: true },
+    }),
+    prisma.blokadaJedinice.findMany({
+      where: { aktivna: true, ...sqlPrefilter },
+      select: { jedinicaId: true, datumOd: true, datumDo: true },
+    }),
+    prisma.blokadaVanjskogKalendara.findMany({
+      where: sqlPrefilter,
+      select: { jedinicaId: true, datumOd: true, datumDo: true },
+    }),
+  ]);
+
+  const zauzeca = [...rez, ...rucne, ...vanjske];
+
+  return termini.map(
+    (t) =>
+      !zauzeca.some(
+        (z) =>
+          z.jedinicaId === t.jedinicaId &&
+          z.datumOd < t.datumDo &&
+          z.datumDo > t.datumOd &&
+          isRezervacijaOverlap(z, t),
+      ),
+  );
+}

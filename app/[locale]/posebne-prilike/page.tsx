@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { jedinicaJeSlobodna } from "@/lib/zauzeca";
+import { slobodniTermini } from "@/lib/zauzeca";
 
 export const dynamic = "force-dynamic";
 
@@ -29,20 +29,15 @@ export default async function PosebnePrilikePage() {
     orderBy: [{ datumOd: "asc" }],
   });
 
-  // Filtriraj zauzete prilike kroz `jedinicaJeSlobodna` (lib/zauzeca.ts) — sad
-  // gleda i vanjske blokade (Booking/iCal), što stari `imaPreklapanje` filter
-  // nije radio. Posljedica: posebna prilika kojoj je termin u Booking-u više
-  // se ne prikazuje na webu (prije se prikazivala pa bi `create-payment` POST
-  // vratio 409). Više zaokruženih DB poziva (jedna provjera po akciji), ali
-  // popis posebnih prilika je obično kratak.
-  const slobodneZastavice = await Promise.all(
-    akcijeIzBaze.map((a) =>
-      jedinicaJeSlobodna({
-        jedinicaId: a.jedinicaId,
-        datumOd: a.datumOd,
-        datumDo: a.datumDo,
-      }),
-    ),
+  // Filtriraj zauzete prilike (rezervacije + ručne + vanjske Booking/iCal
+  // blokade) jednom skupnom provjerom — 3 upita ukupno umjesto 3 po akciji.
+  // Ista pravila kao jedinicaJeSlobodna (lib/zauzeca.ts → slobodniTermini).
+  const slobodneZastavice = await slobodniTermini(
+    akcijeIzBaze.map((a) => ({
+      jedinicaId: a.jedinicaId,
+      datumOd: a.datumOd,
+      datumDo: a.datumDo,
+    })),
   );
 
   const akcije = akcijeIzBaze.filter((_, i) => slobodneZastavice[i]);
