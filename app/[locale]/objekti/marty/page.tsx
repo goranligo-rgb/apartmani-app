@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import VinoNaStolu from "@/components/VinoNaStolu";
 import GalerijaSlika from "@/components/GalerijaSlika";
 import HeroSlideshow from "@/components/HeroSlideshow";
 import ObjectLocation from "@/components/ObjectLocation";
@@ -310,6 +311,8 @@ export default async function MartyPage({
             );
           })}
         </div>
+
+        <VinoNaStolu slug={SLUG} locale={locale} />
 
         <Link
           href={`/kalendar?objekt=${SLUG}`}
