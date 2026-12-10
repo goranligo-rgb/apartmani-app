@@ -11,10 +11,19 @@ const intlMiddleware = createMiddleware(routing);
 // Admin API rute (/api/admin/*) imaju vlastitu opt-in zaštitu kroz lib/admin-auth.ts.
 const INTERNAL_PREFIXES = ["/admin"];
 
-function isInternal(pathname: string) {
-  return INTERNAL_PREFIXES.some(
+// Rute izvan app/[locale] koje NE smiju ići kroz next-intl (inače ih
+// prepiše na /hr/... i vrate 404 — bilo tako od cc0024e, 2026-05-21).
+// /placanje/[id] je link iz maila podsjetnika za ostatak (cron/ostatak).
+const NON_LOCALIZED_PREFIXES = ["/placanje", "/jedinice"];
+
+function hasPrefix(pathname: string, prefixes: string[]) {
+  return prefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
+}
+
+function isInternal(pathname: string) {
+  return hasPrefix(pathname, INTERNAL_PREFIXES);
 }
 
 export async function proxy(req: NextRequest) {
@@ -39,6 +48,10 @@ export async function proxy(req: NextRequest) {
       return NextResponse.redirect(new URL("/admin/login", req.url));
     }
 
+    return NextResponse.next();
+  }
+
+  if (hasPrefix(pathname, NON_LOCALIZED_PREFIXES)) {
     return NextResponse.next();
   }
 
