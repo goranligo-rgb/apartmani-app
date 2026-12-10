@@ -1,7 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
-import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import SiteHeader from "@/components/SiteHeader";
@@ -32,14 +31,6 @@ export default async function HomePage({
   }
 
   setRequestLocale(locale);
-
-  await prisma.slikaObjekta.findMany({
-    where: {
-      aktivna: true,
-      prikaziNaPocetnoj: true,
-    },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-  });
 
   const heroImages = fallbackHeroImages;
   const t = await getTranslations("Home");
