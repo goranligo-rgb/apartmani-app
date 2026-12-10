@@ -56,6 +56,7 @@ type JedinicaItem = {
   dodatniKapacitet: number;
   brojSpavacihSoba?: number | null;
   brojKupaona?: number | null;
+  slika?: string | null;
   cjenici: CjenikItem[];
   rezervacije: RezervacijaItem[];
   blokade: BlokadaItem[];
@@ -282,28 +283,8 @@ function objektFromSlug(slug: string | null) {
   return "";
 }
 
-// Zamjenska hero slika (kad objekt nema slika označenih za dashboard).
-// Stare datoteke (2-4-malinska.webp, krk-malinska-hd.jpg) obrisane su u
-// 05f0a22 → koriste se optimizirane hero slike s početne.
-function getHeroImage(objektNaziv: string) {
-  if (objektNaziv === "House Art") return "/images/hero2.webp";
-  if (objektNaziv === "Luxury Apartments Marty") return "/images/hero3.webp";
-  if (objektNaziv === "Apartments Eva") return "/images/hero4.webp";
-  return "/images/hero1.webp";
-}
-
-function opisObjekta(objektNaziv: string) {
-  if (objektNaziv === "House Art") return "Privatna kuća za obiteljski odmor";
-  if (objektNaziv === "Luxury Apartments Marty")
-    return "Apartmani s bazenom u Malinskoj";
-  if (objektNaziv === "Apartments Eva")
-    return "Tri apartmana za miran obiteljski odmor";
-  return "Smještaj u Malinskoj";
-}
-
 export default function CalendarClient({
   jedinice,
-  dashboardSlike,
 }: {
   days: string[];
   monthLabel: string;
@@ -367,11 +348,6 @@ export default function CalendarClient({
     filtriraneJedinice.find((j) => j.id === selectedJedinicaId) ||
     filtriraneJedinice[0];
 
-  const heroSlike = dashboardSlike
-    .filter((s) => s.objektNaziv === selectedObjekt)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
-
-  const heroFallback = getHeroImage(selectedObjekt);
 
   // Bez ?month= kalendar se otvara na prvom mjesecu u kojem aktivna jedinica
   // ima barem jedan slobodan dan s cijenom (isti kriterij kao klik na dan).
@@ -733,124 +709,25 @@ export default function CalendarClient({
 
   const selectedAdminMode = adminRangeMode();
 
-  const jediniceGridClass =
-    selectedObjekt === "Luxury Apartments Marty"
-      ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
-      : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3";
 
   const kartica =
     "rounded-2xl border border-[#efe6d8] bg-white p-5 shadow-[0_8px_30px_rgba(46,41,35,0.06)] md:p-6";
 
   return (
     <main
-      className="min-h-screen px-4 py-5 md:px-8"
-      style={{
-        background:
-          "linear-gradient(180deg, #f6f1e8 0%, #efe6d8 50%, #eadfce 100%)",
-        fontFamily: "Calibri, Segoe UI, Arial, sans-serif",
-      }}
+      className="min-h-screen bg-[#faf6ef] px-4 py-10 text-[#0b252b] md:px-8 md:py-14"
+      style={{ fontFamily: "Calibri, Segoe UI, Arial, sans-serif" }}
     >
       <div className="mx-auto max-w-7xl">
-        <section className="relative mb-5 min-h-[390px] overflow-hidden border border-white/70 bg-black shadow-[0_18px_45px_rgba(0,0,0,0.20)]">
-          <div className="absolute inset-0 overflow-hidden">
-            {heroSlike.length > 0 ? (
-              heroSlike.map((slika, index) => (
-                <div
-                  key={`${selectedObjekt}-${slika.id}`}
-                  className="absolute inset-0 hero-slide"
-                  style={{
-                    animationDelay: `${index * 6}s`,
-                  }}
-                >
-                  <Image
-                    src={slika.url}
-                    unoptimized={!optimizabilnaSlika(slika.url)}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1280px) 1280px, 100vw"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    className="object-cover object-center"
-                  />
-                </div>
-              ))
-            ) : (
-              <div
-                key={selectedObjekt}
-                className="absolute inset-0 hero-image"
-              >
-                <Image
-                  src={heroFallback}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1280px) 1280px, 100vw"
-                  fetchPriority="high"
-                  className="object-cover object-center"
-                />
-              </div>
-            )}
-          </div>
-
-          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/38 to-black/10" />
-
-          <div className="relative z-10 flex min-h-[390px] flex-col justify-between p-5 text-white md:p-8">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.32em] text-[#d6b36a]">
-                  {tk.eyebrow}
-                </p>
-
-                <h1 className="mt-4 text-5xl font-black leading-none md:text-7xl">
-                  {tk.naslov}
-                </h1>
-
-                <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/90 md:text-lg">
-                  {tk.uvod}
-                </p>
-              </div>
-
-              <Link
-                href={adminMode ? "/admin" : "/"}
-                className="cursor-pointer border border-white/40 bg-white/10 px-4 py-3 text-sm font-black text-white backdrop-blur transition hover:bg-white/20"
-              >
-                {adminMode ? "← Admin" : tk.natrag}
-              </Link>
-            </div>
-
-            <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
-              <div className="max-w-2xl border border-white/25 bg-black/35 p-5 backdrop-blur">
-                <div className="text-xs font-black uppercase tracking-[0.25em] text-[#d6b36a]">
-                  {tk.odabraniObjekt}
-                </div>
-
-                <div className="mt-2 text-3xl font-black">{selectedObjekt}</div>
-
-                <div className="mt-1 text-base text-white/80">
-                  {adminMode ? opisObjekta(selectedObjekt) : tk.opis[selectedObjekt as keyof typeof tk.opis] ?? opisObjekta(selectedObjekt)}
-                </div>
-              </div>
-
-              {adminMode && (
-              <div className="flex flex-wrap gap-2 text-xs font-black">
-                <span style={legend(UI_COLORS.slobodno, "#5b21b6")}>
-                  Slobodno
-                </span>
-                <span style={legend(UI_COLORS.zauzeto, "white")}>
-                  Zauzeto
-                </span>
-                <span style={legend(UI_COLORS.odabrano, "white")}>
-                  Odabrano
-                </span>
-              </div>
-              )}
-            </div>
-          </div>
-        </section>
-
         {adminMode && (
           <div className="mb-4 border border-[#ead8b8] bg-[#fff7e8] p-4 text-sm font-bold text-[#9b6b12] shadow-[0_10px_25px_rgba(0,0,0,0.06)]">
             Admin način: klikni OD i DO, provjeri obojani raspon, zatim klikni
             Potvrdi.
+            <div className="mt-3 flex flex-wrap gap-2 text-xs font-black">
+              <span style={legend(UI_COLORS.slobodno, "#5b21b6")}>Slobodno</span>
+              <span style={legend(UI_COLORS.zauzeto, "white")}>Zauzeto</span>
+              <span style={legend(UI_COLORS.odabrano, "white")}>Odabrano</span>
+            </div>
           </div>
         )}
 
@@ -860,17 +737,9 @@ export default function CalendarClient({
           </div>
         )}
 
-        <section className={`mb-5 ${kartica}`}>
-          <div className="mb-4">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b7a4c]">
-              {tk.objekti}
-            </p>
-            <h2 className={`${fontSerif.className} mt-1 text-3xl text-[#2e2923]`}>
-              {tk.odaberiteObjekt}
-            </h2>
-          </div>
-
-          <div className="grid gap-3 md:grid-cols-3">
+        {/* Odabir objekta i jedinice: male kartice sa sličicom */}
+        <div className="mb-10">
+          <div className="flex flex-wrap gap-2">
             {objekti.map((o) => (
               <button
                 key={o}
@@ -881,54 +750,57 @@ export default function CalendarClient({
                   setSelection(null);
                   setAdminSelection(null);
                 }}
-                className={`cursor-pointer rounded-xl border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(46,41,35,0.08)] ${o === selectedObjekt
-                  ? "border-[#c79a57] bg-[#c79a57] text-white shadow-[0_8px_20px_rgba(199,154,87,0.25)]"
-                  : "border-[#eee5d6] bg-[#fdfaf5] text-[#2e2923]"
+                className={`cursor-pointer rounded-full border px-5 py-2 text-sm font-semibold transition ${o === selectedObjekt
+                  ? "border-[#c79a57] bg-[#c79a57] text-white"
+                  : "border-[#e3d7c3] bg-white/70 text-[#0b252b] hover:border-[#c79a57]"
                   }`}
               >
-                <div className="text-lg font-bold">{o}</div>
-                <div className="mt-1 text-sm opacity-85">{adminMode ? opisObjekta(o) : tk.opis[o as keyof typeof tk.opis] ?? opisObjekta(o)}</div>
+                {o}
               </button>
             ))}
           </div>
-        </section>
 
-        <section className={`mb-5 ${kartica}`}>
-          <div className="mb-4">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b7a4c]">
-              {tk.jedinice}
-            </p>
-            <h2 className={`${fontSerif.className} mt-1 text-3xl text-[#2e2923]`}>
-              {selectedObjekt}
-            </h2>
+          <div className="mt-4 flex gap-3 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible">
+            {filtriraneJedinice.map((j) => {
+              const aktivna = j.id === aktivnaJedinica?.id;
+              return (
+                <button
+                  key={j.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedJedinicaId(j.id);
+                    setSelection(null);
+                    setAdminSelection(null);
+                  }}
+                  className={`flex shrink-0 cursor-pointer items-center gap-3 rounded-2xl border p-2 pr-4 text-left transition ${aktivna
+                    ? "border-[#c79a57] bg-white shadow-[0_6px_18px_rgba(199,154,87,0.22)] ring-1 ring-[#c79a57]"
+                    : "border-[#ece2d1] bg-white/60 hover:border-[#d9c49d] hover:bg-white"
+                    }`}
+                >
+                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#ece3d4]">
+                    {j.slika && (
+                      <Image
+                        src={j.slika}
+                        alt=""
+                        fill
+                        sizes="48px"
+                        unoptimized={!optimizabilnaSlika(j.slika)}
+                        className="object-cover"
+                      />
+                    )}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-bold text-[#0b252b]">{getNaziv(j)}</span>
+                    <span className="block text-xs text-[#7d8689]">
+                      {j.osnovniKapacitet}
+                      {j.dodatniKapacitet ? `+${j.dodatniKapacitet}` : ""} · {tk.sobe}: {j.brojSpavacihSoba ?? "-"}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-
-          <div className={jediniceGridClass}>
-            {filtriraneJedinice.map((j) => (
-              <button
-                key={j.id}
-                type="button"
-                onClick={() => {
-                  setSelectedJedinicaId(j.id);
-                  setSelection(null);
-                  setAdminSelection(null);
-                }}
-                className={`cursor-pointer rounded-xl border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(46,41,35,0.08)] ${j.id === aktivnaJedinica?.id
-                  ? "border-[#0b252b] bg-[#0b252b] text-white shadow-[0_8px_20px_rgba(11,37,43,0.22)]"
-                  : "border-[#eee5d6] bg-[#fdfaf5] text-[#2e2923]"
-                  }`}
-              >
-                <div className="text-base font-bold">{getNaziv(j)}</div>
-
-                <div className="mt-3 space-y-1 text-xs opacity-90">
-                  <div>{tk.kapacitet(j.osnovniKapacitet, j.dodatniKapacitet)}</div>
-                  <div>{tk.sobe}: {j.brojSpavacihSoba ?? "-"}</div>
-                  <div>{tk.kupaone}: {j.brojKupaona ?? "-"}</div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
+        </div>
 
         {adminMode && adminSelection && (
           <div className="mb-4 border border-[#d9cfbf] bg-white p-4 text-sm shadow-[0_12px_35px_rgba(0,0,0,0.08)]">
@@ -970,6 +842,8 @@ export default function CalendarClient({
           </div>
         )}
 
+        {adminMode ? (
+          <>
         <div
           id="kalendar"
           className="scroll-mt-6 grid gap-5 lg:grid-cols-2"
@@ -1216,121 +1090,309 @@ export default function CalendarClient({
           })}
         </div>
 
-        {!adminMode && (
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 rounded-2xl px-2 py-3 text-sm text-[#6f665a]">
-            {[
-              { oznaka: tk.slobodno, stil: { backgroundColor: JAVNO.slobodno, borderColor: JAVNO.slobodnoBorder } },
-              { oznaka: tk.zauzeto, stil: { backgroundColor: JAVNO.zauzeto, backgroundImage: JAVNO.srafura, borderColor: JAVNO.zauzetoBorder } },
-              {
-                oznaka: tk.dolazakOdlazak,
-                stil: {
-                  backgroundImage: `linear-gradient(135deg, ${JAVNO.slobodno} 50%, transparent 50%), ${JAVNO.srafura}`,
-                  backgroundColor: JAVNO.zauzeto,
-                  borderColor: JAVNO.slobodnoBorder,
-                },
-              },
-              { oznaka: tk.izvanSezone, stil: { backgroundColor: JAVNO.izvan, borderColor: JAVNO.izvanBorder } },
-              { oznaka: tk.odabrano, stil: { backgroundColor: JAVNO.odabrano, borderColor: JAVNO.odabrano } },
-            ].map((l) => (
-              <span key={l.oznaka} className="flex items-center gap-2">
-                <span className="inline-block h-5 w-5 rounded-md border" style={l.stil} />
-                {l.oznaka}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {!adminMode && selection?.datumDo && (
-          <section className={`mt-5 ${kartica}`}>
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b7a4c]">
-                  {tk.odabraniTermin}
+          </>
+        ) : (
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
+            <div className="min-w-0">
+              {/* Što gost bira: fotografija + naziv + kapacitet odabrane jedinice */}
+              <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center">
+                <div className="relative h-52 w-full shrink-0 overflow-hidden rounded-2xl bg-[#ece3d4] sm:h-40 sm:w-64">
+                  {aktivnaJedinica.slika && (
+                    <Image
+                      src={aktivnaJedinica.slika}
+                      alt={`${selectedObjekt} — ${getNaziv(aktivnaJedinica)}`}
+                      fill
+                      sizes="(min-width: 640px) 256px, 100vw"
+                      unoptimized={!optimizabilnaSlika(aktivnaJedinica.slika)}
+                      className="object-cover"
+                    />
+                  )}
                 </div>
-
-                <div className={`${fontSerif.className} mt-2 text-3xl text-[#2e2923]`}>
-                  {parseIsoDate(selection.datumOd).toLocaleDateString(locale, { day: "numeric", month: "long" })} —{" "}
-                  {parseIsoDate(selection.datumDo).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })}
-                </div>
-
-                <div className="mt-2 text-sm text-[#6f665a]">
-                  {tk.noci}: {nightsBetween(selection.datumOd, selection.datumDo)} ·{" "}
-                  {tk.minBoravak(selectedMinStay())}
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#a8834a]">{selectedObjekt}</p>
+                  <h2 className={`${fontSerif.className} mt-1 text-4xl leading-tight text-[#0b252b]`}>
+                    {getNaziv(aktivnaJedinica)}
+                  </h2>
+                  <p className="mt-2 text-sm text-[#5d6a6d]">
+                    {tk.kapacitet(aktivnaJedinica.osnovniKapacitet, aktivnaJedinica.dodatniKapacitet)}
+                    {aktivnaJedinica.brojSpavacihSoba ? ` · ${tk.sobe}: ${aktivnaJedinica.brojSpavacihSoba}` : ""}
+                    {aktivnaJedinica.brojKupaona ? ` · ${tk.kupaone}: ${aktivnaJedinica.brojKupaona}` : ""}
+                  </p>
                 </div>
               </div>
 
-              <div className="text-left md:text-right">
-                <div className="text-sm font-bold text-[#6f665a]">{tk.ukupno}</div>
+              <div
+                id="kalendar"
+                className="scroll-mt-6 grid gap-x-12 gap-y-10 xl:grid-cols-2"
+                onTouchStart={(e) => {
+                  dodir.current = e.touches[0].clientX;
+                }}
+                onTouchEnd={(e) => {
+                  if (dodir.current === null) return;
+                  const dx = e.changedTouches[0].clientX - dodir.current;
+                  dodir.current = null;
+                  if (Math.abs(dx) > 60) router.push(monthHref(dx < 0 ? nextMonth : prevMonth));
+                }}
+              >
+                {months.map((month, monthIndex) => {
+                  const cijeliIzvanSezone = month.days.every(
+                    (d) => !d || !getPrice(d, aktivnaJedinica.cjenici),
+                  );
+                  const strelica =
+                    "flex h-10 w-10 items-center justify-center rounded-full border border-[#e3d7c3] text-xl text-[#8a6a35] transition hover:border-[#c79a57] hover:bg-white";
+                  return (
+                    <div key={month.label} className={monthIndex === 1 ? "hidden xl:block" : ""}>
+                      <div className="mb-6 grid grid-cols-[40px_1fr_40px] items-center">
+                        {monthIndex === 0 ? (
+                          <Link href={monthHref(prevMonth)} aria-label={tk.prethodni} className={strelica}>
+                            ‹
+                          </Link>
+                        ) : (
+                          <div />
+                        )}
+                        <div className="text-center">
+                          <h3 className={`${fontSerif.className} text-4xl capitalize leading-none text-[#0b252b]`}>
+                            {month.label}
+                          </h3>
+                          {cijeliIzvanSezone && (
+                            <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#b3aa9c]">
+                              {tk.izvanSezone}
+                            </p>
+                          )}
+                        </div>
+                        <Link
+                          href={monthHref(nextMonth)}
+                          aria-label={tk.sljedeci}
+                          className={`${strelica} ${monthIndex === 0 ? "xl:invisible" : ""}`}
+                        >
+                          ›
+                        </Link>
+                      </div>
 
-                <div className="text-4xl font-black text-[#2e2923]">
-                  {eur(totalPrice())}
-                </div>
+                      <div className="mb-2 grid grid-cols-7 text-center text-[10px] font-bold uppercase tracking-[0.16em] text-[#b3aa9c]">
+                        {daniUTjednu.map((d) => (
+                          <div key={d}>{d}</div>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-7 gap-y-1">
+                        {month.days.map((dayIso, idx) => {
+                          if (!dayIso) return <div key={idx} className="h-[66px]" />;
+
+                          const booked = isDayOccupied(dayIso, aktivnaJedinica.rezervacije);
+                          const checkout = isCheckoutDay(dayIso, aktivnaJedinica.rezervacije);
+                          const checkin = isCheckinDay(dayIso, aktivnaJedinica.rezervacije);
+                          const blocked = isDayBlocked(dayIso, aktivnaJedinica.blokade);
+                          const blockCheckout = isBlockCheckoutDay(dayIso, aktivnaJedinica.blokade);
+                          const blockCheckin = isBlockCheckinDay(dayIso, aktivnaJedinica.blokade);
+                          const price = getPrice(dayIso, aktivnaJedinica.cjenici);
+                          const unavailable = isUnavailable(dayIso);
+                          const isPast = isPastDate(dayIso);
+                          const today = isToday(dayIso);
+                          const isMiddleBlocked = !!blocked && !blockCheckin && !blockCheckout;
+
+                          const jeDolazak = selection?.datumOd === dayIso;
+                          const jeOdlazak = selection?.datumDo === dayIso;
+                          const uRasponu =
+                            !!selection?.datumDo && dayIso > selection.datumOd && dayIso < selection.datumDo;
+                          const prijelaz =
+                            !unavailable && !!price && (!!checkout || !!blockCheckout || !!checkin || !!blockCheckin);
+
+                          const title = isPast
+                            ? undefined
+                            : booked && !checkin
+                              ? tk.zauzeto
+                              : (checkout || (blockCheckout && !blocked)) && price
+                                ? `${tk.odlazakTip} • ${eur(price)}`
+                                : (checkin || (blockCheckin && !isMiddleBlocked)) && price
+                                  ? `${tk.dolazakTip} • ${eur(price)}`
+                                  : unavailable
+                                    ? price
+                                      ? tk.zauzeto
+                                      : tk.izvanSezone
+                                    : `${tk.slobodnoTip} • ${eur(price ?? 0)}`;
+
+                          const zauzetBroj = !isPast && unavailable && !!price;
+                          const izvan = !isPast && unavailable && !price;
+
+                          const krug = jeDolazak || jeOdlazak
+                            ? "bg-[#c79a57] text-white shadow-[0_4px_12px_rgba(199,154,87,0.35)]"
+                            : uRasponu
+                              ? "text-[#6f5226]"
+                              : isPast
+                                ? "text-[#ddd5c9]"
+                                : izvan
+                                  ? "text-[#cdc5b8]"
+                                  : zauzetBroj
+                                    ? "text-[#c3bab0] line-through decoration-[#c3bab0]"
+                                    : "text-[#0b252b] group-hover:bg-[#c79a57]/12 group-hover:ring-1 group-hover:ring-[#c79a57]";
+
+                          return (
+                            <button
+                              key={dayIso}
+                              type="button"
+                              disabled={isPast || (!!booked && !checkin) || unavailable}
+                              onClick={() => {
+                                if (isPast) return;
+                                handleClick(dayIso);
+                              }}
+                              title={title}
+                              className="group relative flex h-[66px] flex-col items-center disabled:cursor-default"
+                            >
+                              {/* mekana zlatna traka odabranog raspona */}
+                              {selection?.datumDo && (uRasponu || jeDolazak || jeOdlazak) && (
+                                <span
+                                  aria-hidden
+                                  className={`absolute top-0 h-11 bg-[#f3e4c8] ${
+                                    jeDolazak ? "left-1/2 right-0" : jeOdlazak ? "left-0 right-1/2" : "inset-x-0"
+                                  }`}
+                                />
+                              )}
+                              <span
+                                className={`relative flex h-11 w-11 items-center justify-center rounded-full text-[15px] font-semibold transition ${krug}`}
+                                style={
+                                  prijelaz && !jeDolazak && !jeOdlazak && !uRasponu
+                                    ? {
+                                        backgroundImage:
+                                          checkout || blockCheckout
+                                            ? "linear-gradient(135deg, #ece4d6 50%, transparent 50%)"
+                                            : "linear-gradient(135deg, transparent 50%, #ece4d6 50%)",
+                                      }
+                                    : undefined
+                                }
+                              >
+                                {Number(dayIso.slice(-2))}
+                                {today && !jeDolazak && !jeOdlazak && (
+                                  <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#c79a57]" />
+                                )}
+                              </span>
+                              <span className="relative mt-0.5 h-4 text-[10px] leading-4 text-[#9a9a92]">
+                                {!isPast && !unavailable && price ? eur(price) : ""}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-[#5d6a6d]">
+                <span className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold text-[#0b252b] ring-1 ring-[#e3d7c3]">12</span>
+                  {tk.slobodno}
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="text-[13px] font-semibold text-[#c3bab0] line-through">12</span>
+                  {tk.zauzeto}
+                </span>
+                <span className="flex items-center gap-2">
+                  <span
+                    className="h-6 w-6 rounded-full"
+                    style={{ backgroundImage: "linear-gradient(135deg, #ece4d6 50%, transparent 50%)", boxShadow: "inset 0 0 0 1px #e3d7c3" }}
+                  />
+                  {tk.dolazakOdlazak}
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="text-[13px] font-semibold text-[#cdc5b8]">12</span>
+                  {tk.izvanSezone}
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="h-6 w-6 rounded-full bg-[#c79a57]" />
+                  <span className="-ml-3 h-3 w-6 bg-[#f3e4c8]" />
+                  {tk.odabrano}
+                </span>
               </div>
             </div>
 
-            {canReserve() ? (
-              <Link
-                href={`/rezervacije/nova?jedinicaId=${aktivnaJedinica.id}&datumOd=${selection.datumOd}&datumDo=${selection.datumDo}&iznosUkupno=${totalPrice()}`}
-                className="mt-5 inline-block cursor-pointer rounded-lg bg-[#c79a57] px-7 py-3 font-bold text-white transition hover:brightness-95"
-              >
-                {tk.rezerviraj}
-              </Link>
-            ) : (
-              <div className="mt-5 inline-block rounded-lg bg-[#ece7df] px-7 py-3 font-bold text-[#8a8176]">
-                {tk.nedovoljnoNoci}
+            {/* Sažetak: desno na desktopu (sticky), ispod kalendara na mobitelu */}
+            <aside className="mt-10 lg:sticky lg:top-6 lg:mt-0">
+              <div className="overflow-hidden rounded-2xl border border-[#ece2d1] bg-white shadow-[0_12px_40px_rgba(11,37,43,0.08)]">
+                <div className="flex items-center gap-4 border-b border-[#f1e9dc] p-4">
+                  <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-[#ece3d4]">
+                    {aktivnaJedinica.slika && (
+                      <Image
+                        src={aktivnaJedinica.slika}
+                        alt=""
+                        fill
+                        sizes="80px"
+                        unoptimized={!optimizabilnaSlika(aktivnaJedinica.slika)}
+                        className="object-cover"
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-[11px] font-bold uppercase tracking-[0.18em] text-[#a8834a]">{selectedObjekt}</p>
+                    <p className="font-bold text-[#0b252b]">{getNaziv(aktivnaJedinica)}</p>
+                  </div>
+                </div>
+
+                <div className="p-5">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#a8834a]">{tk.vasBoravak}</p>
+
+                  <div className="mt-3 grid grid-cols-2 overflow-hidden rounded-xl border border-[#ece2d1]">
+                    <div className="border-r border-[#ece2d1] p-3">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9a9a92]">{tk.dolazak}</p>
+                      <p className="mt-1 font-semibold text-[#0b252b]">
+                        {selection ? parseIsoDate(selection.datumOd).toLocaleDateString(locale, { day: "numeric", month: "short" }) : "—"}
+                      </p>
+                    </div>
+                    <div className="p-3">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9a9a92]">{tk.odlazak}</p>
+                      <p className="mt-1 font-semibold text-[#0b252b]">
+                        {selection?.datumDo ? parseIsoDate(selection.datumDo).toLocaleDateString(locale, { day: "numeric", month: "short" }) : "—"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {!selection?.datumDo ? (
+                    <p className={`${fontSerif.className} mt-5 text-2xl leading-snug text-[#0b252b]`}>
+                      {selection ? tk.odaberiOdlazak : tk.odaberiDolazak}
+                    </p>
+                  ) : (
+                    <>
+                      <div className="mt-5 flex items-baseline justify-between text-sm text-[#5d6a6d]">
+                        <span>{tk.noci}</span>
+                        <span className="font-semibold text-[#0b252b]">
+                          {nightsBetween(selection.datumOd, selection.datumDo)}
+                        </span>
+                      </div>
+                      <div className="mt-3 flex items-baseline justify-between border-t border-[#f1e9dc] pt-3">
+                        <span className="text-sm text-[#5d6a6d]">{tk.ukupno}</span>
+                        <span className={`${fontSerif.className} text-4xl text-[#0b252b]`}>{eur(totalPrice())}</span>
+                      </div>
+                      {canReserve() ? (
+                        <Link
+                          href={`/rezervacije/nova?jedinicaId=${aktivnaJedinica.id}&datumOd=${selection.datumOd}&datumDo=${selection.datumDo}&iznosUkupno=${totalPrice()}`}
+                          className="mt-5 block rounded-xl bg-[#c79a57] px-6 py-3.5 text-center font-bold text-white transition hover:brightness-95"
+                        >
+                          {tk.rezerviraj}
+                        </Link>
+                      ) : (
+                        <p className="mt-5 rounded-xl bg-[#f6f1e8] px-4 py-3 text-center text-sm font-semibold text-[#8a6a35]">
+                          {tk.nedovoljnoNoci} · {tk.minBoravak(selectedMinStay())}
+                        </p>
+                      )}
+                    </>
+                  )}
+
+                  {selection && (
+                    <button
+                      type="button"
+                      onClick={() => setSelection(null)}
+                      className="mt-4 w-full text-center text-sm text-[#8a8a82] underline-offset-4 hover:underline"
+                    >
+                      {tk.ponisti}
+                    </button>
+                  )}
+                </div>
               </div>
-            )}
-          </section>
+            </aside>
+          </div>
         )}
       </div>
 
-      <style>{`
-        .hero-image {
-          transform: scale(1.08);
-          animation: heroTravelSmooth 36s ease-in-out infinite alternate;
-          will-change: transform;
-        }
-
-        .hero-slide {
-          opacity: 0;
-          transform: scale(1.08);
-          animation: heroSlider ${Math.max(18, heroSlike.length * 6)}s ease-in-out infinite;
-          will-change: opacity, transform;
-        }
-
-        .hero-slide:first-child {
-          opacity: 1;
-        }
-
-        @keyframes heroSlider {
-          0% {
-            opacity: 0;
-            transform: scale(1.08) translate3d(-1.2%, 0, 0);
-          }
-          8% {
-            opacity: 1;
-          }
-          32% {
-            opacity: 1;
-          }
-          42% {
-            opacity: 0;
-            transform: scale(1.13) translate3d(1.2%, 0, 0);
-          }
-          100% {
-            opacity: 0;
-          }
-        }
-
-        @keyframes heroTravelSmooth {
-          0% {
-            transform: scale(1.08) translate3d(-1.2%, 0, 0);
-          }
-          100% {
-            transform: scale(1.13) translate3d(1.2%, 0, 0);
-          }
-        }
-      `}</style>
     </main>
   );
 }

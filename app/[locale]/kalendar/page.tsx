@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { adminSessionOk } from "@/lib/admin-auth";
 import { STATUSI_KOJI_ZAUZIMAJU } from "@/lib/zauzeca";
 import CalendarClient from "./CalendarClient";
+import RezervacijaHero from "@/components/RezervacijaHero";
 
 type SearchParams = Promise<{
   month?: string;
@@ -179,6 +180,18 @@ export default async function KalendarPage(props: {
     }),
   ]);
 
+  // Fotografija jedinice: prva aktivna slika jedinice po redoslijedu iz admina;
+  // ako je nema, prva "dashboard" slika objekta.
+  const slikeJedinica = await prisma.slikaObjekta.findMany({
+    where: { aktivna: true, jedinicaId: { in: jediniceRaw.map((j) => j.id) } },
+    select: { url: true, jedinicaId: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+  });
+  const slikaJedinice = new Map<string, string>();
+  for (const s of slikeJedinica) {
+    if (s.jedinicaId && !slikaJedinice.has(s.jedinicaId)) slikaJedinice.set(s.jedinicaId, s.url);
+  }
+
   const imenaGostiju = new Map<string, { ime: string; prezime: string }>();
 
   if (adminSesija) {
@@ -220,6 +233,12 @@ export default async function KalendarPage(props: {
       dodatniKapacitet: j.dodatniKapacitet,
       brojSpavacihSoba: j.brojSpavacihSoba,
       brojKupaona: j.brojKupaona,
+      slika:
+        slikaJedinice.get(j.id) ??
+        [...dashboardSlikeRaw]
+          .filter((s) => s.objekt?.naziv === j.objekt.naziv)
+          .sort((a, b) => a.sortOrder - b.sortOrder)[0]?.url ??
+        null,
 
       cjenici: j.cjenici.map((c) => ({
         id: c.id,
@@ -272,6 +291,8 @@ export default async function KalendarPage(props: {
   });
 
   return (
+    <>
+    <RezervacijaHero />
     <CalendarClient
       days={days}
       monthLabel={monthLabel}
@@ -280,5 +301,6 @@ export default async function KalendarPage(props: {
       jedinice={jedinice}
       dashboardSlike={dashboardSlike}
     />
+    </>
   );
 }
