@@ -202,7 +202,8 @@
       "errDateOrder": "Check-out date must be after check-in.",
       "errUnitNotFound": "Accommodation not found.",
       "errCapacity": "{naziv} sleeps up to {kapacitet} guests. You selected {brojOsoba}.",
-      "errOverlap": "These dates are already booked"
+      "errOverlap": "These dates are already booked",
+      "errNoPrice": "There is no price for the selected dates or the minimum stay is not met. Please choose other dates."
     }
   },
   "Countries": {

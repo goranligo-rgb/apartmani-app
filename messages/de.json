@@ -202,7 +202,8 @@
       "errDateOrder": "Das Abreisedatum muss nach der Anreise liegen.",
       "errUnitNotFound": "Unterkunftseinheit nicht gefunden.",
       "errCapacity": "{naziv} nimmt maximal {kapacitet} Personen auf. Sie haben {brojOsoba} ausgewählt.",
-      "errOverlap": "Die Termine sind bereits belegt"
+      "errOverlap": "Die Termine sind bereits belegt",
+      "errNoPrice": "Für den gewählten Zeitraum gibt es keinen Preis oder der Mindestaufenthalt ist nicht erfüllt. Bitte wählen Sie andere Daten."
     }
   },
   "Countries": {

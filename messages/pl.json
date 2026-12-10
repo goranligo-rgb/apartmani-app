@@ -202,7 +202,8 @@
       "errDateOrder": "Data wyjazdu musi być późniejsza niż przyjazd.",
       "errUnitNotFound": "Nie znaleziono jednostki zakwaterowania.",
       "errCapacity": "{naziv} przyjmuje maksymalnie {kapacitet} osób. Wybrałeś {brojOsoba}.",
-      "errOverlap": "Termin jest już zajęty"
+      "errOverlap": "Termin jest już zajęty",
+      "errNoPrice": "Dla wybranego terminu nie ma ceny lub nie spełniono minimalnego pobytu. Wybierz inny termin."
     }
   },
   "Countries": {

@@ -7,6 +7,7 @@ import { Resend } from "resend";
 import { pronadiPreklapanja } from "@/lib/zauzeca";
 import { routing } from "@/i18n/routing";
 import { zagrebWallClockToInstant } from "@/lib/dates";
+import { iznosPotvrde, izracunajCijenuRezervacije } from "@/lib/cijena-rezervacije";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -68,14 +69,6 @@ async function getAdminEmails() {
     .split(",")
     .map((email) => email.trim())
     .filter(Boolean);
-}
-
-function parseMoney(value: FormDataEntryValue | null) {
-  const raw = String(value || "0").replace(",", ".").trim();
-  const n = Number(raw);
-
-  if (!Number.isFinite(n)) return 0;
-  return n;
 }
 
 function daysUntil(date: Date) {
@@ -263,8 +256,10 @@ export async function POST(req: Request) {
     const drzava = String(formData.get("drzava") || "").trim();
 
     const brojOsoba = Number(formData.get("brojOsoba") || 1);
-    let iznosUkupno = parseMoney(formData.get("iznosUkupno"));
-    let iznosPotvrdeForm = parseMoney(formData.get("iznosPotvrde"));
+    // Iznos se NIKAD ne uzima iz forme/URL-a: računa se niže na serveru iz
+    // cjenika (obična rezervacija) ili iz tablice Akcija (posebna prilika).
+    let iznosUkupno = 0;
+    let iznosPotvrdeForm = 0;
     const napomena = String(formData.get("napomena") || "").trim();
 
     const localeRaw = String(formData.get("locale") || "").trim();
@@ -350,13 +345,6 @@ export async function POST(req: Request) {
       iznosPotvrdeForm = cijenaIzBaze;
     }
 
-    if (iznosUkupno <= 0 || iznosPotvrdeForm <= 0) {
-      return NextResponse.json(
-        { error: "Iznos rezervacije i potvrde mora biti veći od 0." },
-        { status: 400 }
-      );
-    }
-
     const datumOd = parseDateOnly(datumOdRaw);
     const datumDo = parseDateOnly(datumDoRaw);
 
@@ -424,6 +412,43 @@ export async function POST(req: Request) {
       iznosPotvrdeForm = naplataPunogIznosaZaAkciju
         ? iznosUkupno
         : Number(((iznosUkupno * postotak) / 100).toFixed(2));
+    }
+
+    // Obična rezervacija: cijena iz cjenika (iste funkcije kao pretraga i
+    // kalendar), akontacija po istoj formuli kao /rezervacije/pregled.
+    if (!akcijaIzBaze) {
+      const cijena = await izracunajCijenuRezervacije({
+        jedinicaId,
+        datumOd: datumOdRaw,
+        datumDo: datumDoRaw,
+      });
+
+      if (!cijena.ok) {
+        return NextResponse.json(
+          {
+            error:
+              cijena.razlog === "minBoravak"
+                ? `Minimalni boravak za taj termin je ${cijena.minimalniBoravak} noći.`
+                : "Za odabrani termin nema cijene u cjeniku. Odaberite drugi termin.",
+          },
+          { status: 400 }
+        );
+      }
+
+      iznosUkupno = cijena.ukupno;
+      iznosPotvrdeForm = iznosPotvrde(
+        iznosUkupno,
+        jedinica.postotakAkontacije,
+        daysUntil(datumOd),
+        PRAG_PUNE_NAPLATE_DANA
+      );
+    }
+
+    if (iznosUkupno <= 0 || iznosPotvrdeForm <= 0) {
+      return NextResponse.json(
+        { error: "Iznos rezervacije i potvrde mora biti veći od 0." },
+        { status: 400 }
+      );
     }
 
     // Jedinstvena provjera dostupnosti kroz `pronadiPreklapanja` (lib/zauzeca.ts).

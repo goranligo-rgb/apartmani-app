@@ -202,7 +202,8 @@
       "errDateOrder": "Dátum odchodu musí byť po príchode.",
       "errUnitNotFound": "Ubytovacia jednotka nenájdená.",
       "errCapacity": "{naziv} prijíma maximálne {kapacitet} osôb. Vybrali ste {brojOsoba}.",
-      "errOverlap": "Termín je už obsadený"
+      "errOverlap": "Termín je už obsadený",
+      "errNoPrice": "Pre zvolený termín nie je cena alebo nie je splnený minimálny pobyt. Zvoľte prosím iný termín."
     }
   },
   "Countries": {

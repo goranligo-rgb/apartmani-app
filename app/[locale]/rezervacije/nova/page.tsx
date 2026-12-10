@@ -6,6 +6,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
 import { pronadiPreklapanja } from "@/lib/zauzeca";
+import { izracunajCijenuRezervacije } from "@/lib/cijena-rezervacije";
 
 const OG_LOCALE: Record<Locale, string> = {
   hr: "hr_HR",
@@ -130,7 +131,18 @@ export default async function NovaRezervacijaPage(props: {
 
   const defaultDatumOd = searchParams.datumOd || "";
   const defaultDatumDo = searchParams.datumDo || "";
-  const defaultIznosUkupno = searchParams.iznosUkupno || "0";
+  // Cijena se računa na serveru (cjenik ili posebna prilika); `iznosUkupno`
+  // iz URL-a se ignorira.
+  const cijenaPrikaz =
+    searchParams.jedinicaId && defaultDatumOd && defaultDatumDo
+      ? await izracunajCijenuRezervacije({
+          jedinicaId: searchParams.jedinicaId,
+          datumOd: defaultDatumOd,
+          datumDo: defaultDatumDo,
+          akcijaId: searchParams.akcijaId,
+        })
+      : null;
+  const defaultIznosUkupno = cijenaPrikaz?.ok ? String(cijenaPrikaz.ukupno) : "0";
 
   const jedinice = await prisma.jedinica.findMany({
     include: { objekt: true },
@@ -163,7 +175,6 @@ export default async function NovaRezervacijaPage(props: {
     const datumOd = String(formData.get("datumOd") || "");
     const datumDo = String(formData.get("datumDo") || "");
     const brojOsoba = Number(formData.get("brojOsoba") || 1);
-    const iznosUkupno = Number(formData.get("iznosUkupno") || 0);
     const napomena = String(formData.get("napomena") || "").trim();
     // `akcijaId` se samo prosljeđuje dalje — autoritativnu validaciju radi
     // server u `/api/rezervacije/create-payment` (zatvorena rupa cijene).
@@ -179,11 +190,17 @@ export default async function NovaRezervacijaPage(props: {
       !grad ||
       !drzava ||
       !datumOd ||
-      !datumDo ||
-      !iznosUkupno
+      !datumDo
     ) {
       throw new Error(tAction("errMissingFields"));
     }
+
+    // Cijena iz cjenika / posebne prilike, ne iz forme.
+    const cijena = await izracunajCijenuRezervacije({ jedinicaId, datumOd, datumDo, akcijaId });
+    if (!cijena.ok) {
+      throw new Error(tAction("errNoPrice"));
+    }
+    const iznosUkupno = cijena.ukupno;
 
     const od = parseDateOnly(datumOd, tAction("errInvalidDate"));
     const doDatuma = parseDateOnly(datumDo, tAction("errInvalidDate"));

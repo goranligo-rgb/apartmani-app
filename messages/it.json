@@ -202,7 +202,8 @@
       "errDateOrder": "La data di partenza deve essere successiva all'arrivo.",
       "errUnitNotFound": "Unità abitativa non trovata.",
       "errCapacity": "{naziv} accetta un massimo di {kapacitet} persone. Hai selezionato {brojOsoba}.",
-      "errOverlap": "Le date sono già prenotate"
+      "errOverlap": "Le date sono già prenotate",
+      "errNoPrice": "Per le date selezionate non c'è un prezzo o il soggiorno minimo non è rispettato. Scegliete altre date."
     }
   },
   "Countries": {

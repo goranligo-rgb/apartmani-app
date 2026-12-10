@@ -5,6 +5,7 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { routing } from "@/i18n/routing";
+import { iznosPotvrde as izracunajPotvrdu, izracunajCijenuRezervacije } from "@/lib/cijena-rezervacije";
 
 type SearchParams = Promise<{
   jedinicaId?: string;
@@ -75,9 +76,13 @@ export default async function PregledRezervacijePage(props: {
   const drzava = searchParams.drzava || "";
 
   const brojOsoba = Number(searchParams.brojOsoba || "1");
-  const iznosUkupno = Number(searchParams.iznosUkupno || "0");
   const napomena = searchParams.napomena || "";
   const akcijaId = (searchParams.akcijaId || "").trim();
+
+  // Cijena se računa na serveru (cjenik ili posebna prilika); `iznosUkupno`
+  // iz URL-a se ignorira.
+  const cijena = await izracunajCijenuRezervacije({ jedinicaId, datumOd, datumDo, akcijaId });
+  const iznosUkupno = cijena.ok ? cijena.ukupno : 0;
 
   const backParams = new URLSearchParams({
     jedinicaId,
@@ -133,6 +138,23 @@ export default async function PregledRezervacijePage(props: {
     );
   }
 
+  if (!cijena.ok) {
+    return (
+      <main className="min-h-screen p-8">
+        <h1>
+          {cijena.razlog === "minBoravak"
+            ? `Minimalni boravak za taj termin je ${cijena.minimalniBoravak} noći.`
+            : cijena.razlog === "akcija"
+              ? "Posebna prilika više nije dostupna."
+              : "Za odabrani termin nema cijene u cjeniku."}
+        </h1>
+        <Link href={`/rezervacije/nova?${backParams.toString()}`} className="mt-4 inline-block font-bold text-[#9b6b12]">
+          ← Natrag
+        </Link>
+      </main>
+    );
+  }
+
   const postavke = await prisma.postavkeNaplate.findFirst({
     orderBy: {
       createdAt: "asc",
@@ -151,9 +173,7 @@ export default async function PregledRezervacijePage(props: {
 
   const postotak = jedinica.postotakAkontacije ?? 30;
 
-  const iznosPotvrde = naplataPunogIznosa
-    ? iznosUkupno
-    : Number(((iznosUkupno * postotak) / 100).toFixed(2));
+  const iznosPotvrde = izracunajPotvrdu(iznosUkupno, postotak, danaDoDolaska, pragPuneNaplate);
 
   return (
     <>

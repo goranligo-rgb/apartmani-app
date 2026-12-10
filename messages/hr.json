@@ -202,7 +202,8 @@
       "errDateOrder": "Datum odlaska mora biti nakon dolaska.",
       "errUnitNotFound": "Smještajna jedinica nije pronađena.",
       "errCapacity": "{naziv} prima maksimalno {kapacitet} osoba. Odabrali ste {brojOsoba}.",
-      "errOverlap": "Termin je već zauzet"
+      "errOverlap": "Termin je već zauzet",
+      "errNoPrice": "Za odabrani termin nema cijene ili nije zadovoljen minimalni boravak. Odaberite drugi termin."
     }
   },
   "Countries": {

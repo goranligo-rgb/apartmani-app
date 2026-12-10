@@ -202,7 +202,8 @@
       "errDateOrder": "A távozás dátumának az érkezés utáninak kell lennie.",
       "errUnitNotFound": "A szálláshely nem található.",
       "errCapacity": "A {naziv} maximum {kapacitet} főt fogad. {brojOsoba} főt választottál.",
-      "errOverlap": "Az időpont már foglalt"
+      "errOverlap": "Az időpont már foglalt",
+      "errNoPrice": "A kiválasztott időszakra nincs ár, vagy nem teljesül a minimális tartózkodás. Kérjük, válasszon más időpontot."
     }
   },
   "Countries": {
