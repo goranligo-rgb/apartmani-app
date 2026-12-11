@@ -49,6 +49,12 @@ function hrDatumKratko(kljuc: string): string {
   return `${Number(d)}.${Number(m)}.`;
 }
 
+// "YYYY-MM-DD" → Excel serijski broj dana (1 = 1.1.1900, epoha 30.12.1899).
+function excelDatum(kljuc: string): number {
+  const [y, m, d] = kljuc.split("-").map(Number);
+  return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000;
+}
+
 function mjesecNaziv(ym: string): string {
   const [y, m] = ym.split("-").map(Number);
   const s = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("hr-HR", {
@@ -375,8 +381,9 @@ export default function RezervacijeLista({
       Email: r.email || "",
       Objekt: r.objekt,
       Jedinica: r.jedinica,
-      Dolazak: hrDatum(r.od),
-      Odlazak: hrDatum(r.do),
+      // Pravi Excel datumi (serijski broj, bez pomaka vremenske zone).
+      Dolazak: excelDatum(r.od),
+      Odlazak: excelDatum(r.do),
       Noći: r.noci,
       Osobe: r.osobe ?? "",
       Izvor: IZVOR_LABEL[r.izvor],
@@ -389,6 +396,13 @@ export default function RezervacijeLista({
       "Broj rezervacije": r.id,
     }));
     const ws = XLSX.utils.json_to_sheet(podaci);
+    // Stupci Dolazak (F) i Odlazak (G): prikaz kao datum.
+    for (let i = 2; i <= podaci.length + 1; i++) {
+      for (const col of ["F", "G"]) {
+        const cell = ws[`${col}${i}`];
+        if (cell) cell.z = "d\\.m\\.yyyy";
+      }
+    }
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Rezervacije");
     XLSX.writeFile(wb, `rezervacije-${danas}.xlsx`);

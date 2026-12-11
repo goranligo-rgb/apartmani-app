@@ -4,6 +4,7 @@ import {
   getRezervacijeIBlokade,
   type RezervacijaCard,
 } from "@/lib/rezervacije-union";
+import { otpisaniIznos } from "@/lib/otpis";
 import RezervacijeLista from "./RezervacijeLista";
 import {
   datumKljuc,
@@ -15,31 +16,11 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const OTPIS_RE = /otpis/i;
-
 function izvorGrupa(card: RezervacijaCard): IzvorGrupa {
   if (card.source === "BLOKADA") return "BOOKING";
   if (card.izvor === "WEB") return "WEB";
   if (card.izvor === "BOOKING" || card.izvor === "AIRBNB") return "BOOKING";
   return "ADMIN";
-}
-
-// Otpisani dio ostatka: otkazana uplata s napomenom o otpisu (tako se otpis
-// danas bilježi), a ako nje nema, napomena rezervacije o otpisu na završenom
-// boravku otpisuje cijeli preostali iznos. Samo za prikaz — ništa se ne sprema.
-function otpisaniIznos(card: RezervacijaCard, sirovOstatak: number): number {
-  if (card.source !== "REZERVACIJA" || sirovOstatak <= 0) return 0;
-  const r = card.rezervacija;
-
-  const izUplata = r.placanja
-    .filter((p) => p.status === "OTKAZANO" && OTPIS_RE.test(p.napomena || ""))
-    .reduce((s, p) => s + Number(p.iznos || 0), 0);
-
-  if (izUplata > 0) return Math.min(izUplata, sirovOstatak);
-  if (r.status === "ZAVRSENO" && OTPIS_RE.test(r.napomena || "")) {
-    return sirovOstatak;
-  }
-  return 0;
 }
 
 function prikazStatus(
@@ -74,7 +55,7 @@ function uRed(card: RezervacijaCard, danas: string): ListaRed {
   const placeno = card.iznosPlaceno;
   const otkazano = card.status === "OTKAZANO";
   const sirovOstatak = Math.max(ukupno - placeno, 0);
-  const otpisano = otkazano ? 0 : otpisaniIznos(card, sirovOstatak);
+  const otpisano = rez ? otpisaniIznos(rez, sirovOstatak) : 0;
   const ostatak =
     otkazano || card.source === "BLOKADA"
       ? 0

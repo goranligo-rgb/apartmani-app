@@ -1,3 +1,4 @@
+import { otpisaniIznos } from "@/lib/otpis";
 import { adminSessionOk } from "@/lib/admin-auth";
 import Link from "next/link";
 import { pronadiIliKreirajGosta, punoImeNorm, snimakGosta } from "@/lib/gost";
@@ -370,6 +371,13 @@ export default async function RezervacijaDetaljPage({
 
   const placeno = Number(rezervacija.iznosPlaceno || 0);
   const ostatak = Math.max(ukupno - placeno, 0);
+
+  // Samo prikaz: otpisani dio ostatka (isto kao u listi /admin/rezervacije).
+  // `ostatak` gore ostaje netaknut za forme i postojeću logiku.
+  const otpisano = otpisaniIznos(rezervacija, ostatak);
+  const ostatakPrikaz = Math.max(ostatak - otpisano, 0);
+  const otpisanCijeli = otpisano > 0 && ostatakPrikaz <= 0;
+  const statusPrikaz = otpisanCijeli ? "OTPISANO" : rezervacija.status;
 
   const popust =
     Number(rezervacija.popustIznos || 0) ||
@@ -1901,7 +1909,9 @@ export default async function RezervacijaDetaljPage({
             <div className="hero-badges">
               <span
                 className={
-                  rezervacija.status === "OTKAZANO"
+                  otpisanCijeli
+                    ? "go"
+                    : rezervacija.status === "OTKAZANO"
                     ? "rd"
                     : rezervacija.status === "PLACENO" ||
                         rezervacija.status === "POTVRDENO" ||
@@ -1910,7 +1920,7 @@ export default async function RezervacijaDetaljPage({
                       : "go"
                 }
               >
-                {rezervacija.status}
+                {statusPrikaz}
               </span>
               <span className="go">{rezervacija.izvor}</span>
             </div>
@@ -1921,6 +1931,13 @@ export default async function RezervacijaDetaljPage({
               <strong>UPOZORENJE:</strong> ova rezervacija je kreirana putem{" "}
               {rezervacija.izvor}. Kod promjene termina, cijene, otkazivanja ili
               povrata treba dodatno provjeriti uplatu i vanjski sustav.
+            </div>
+          )}
+
+          {otpisano > 0 && (
+            <div className="alert-info">
+              <strong>Otpisano {money(otpisano)}.</strong> Ostatak je otpisan
+              {otpisanCijeli ? " i gost više ništa ne duguje" : " djelomično"}.
             </div>
           )}
 
@@ -1950,7 +1967,12 @@ export default async function RezervacijaDetaljPage({
         <section className="metrics" style={{ marginBottom: 12 }}>
           <Stat title="Ukupno" value={money(ukupno)} color="#2f261d" />
           <Stat title="Plaćeno" value={money(placeno)} color="#2f5d1a" />
-          <Stat title="Ostatak" value={money(ostatak)} color="#9b6b12" />
+          <Stat
+            title="Ostatak"
+            value={money(ostatakPrikaz)}
+            color="#9b6b12"
+            napomena={otpisano > 0 ? `otpisano ${money(otpisano)}` : undefined}
+          />
           <Stat title="Popust" value={money(popust)} color="#2f261d" />
         </section>
 
@@ -2381,7 +2403,7 @@ export default async function RezervacijaDetaljPage({
           </Card>
 
           <Card title="Cijena i status">
-            <Detail label="Status" value={rezervacija.status} />
+            <Detail label="Status" value={statusPrikaz} />
             <Detail label="Izvor" value={rezervacija.izvor} />
             <Detail label="Osnovni iznos" value={money(rezervacija.iznosOsnovni)} />
             <Detail
@@ -3305,10 +3327,12 @@ function Stat({
   title,
   value,
   color,
+  napomena,
 }: {
   title: string;
   value: string;
   color: string;
+  napomena?: string;
 }) {
   return (
     <div className="cm" style={{ padding: "8px 10px" }}>
@@ -3316,6 +3340,11 @@ function Stat({
       <div style={{ fontSize: 16, fontWeight: 600, marginTop: 4, color }}>
         {value}
       </div>
+      {napomena ? (
+        <div style={{ fontSize: 11, marginTop: 2, color: "#64748b" }}>
+          {napomena}
+        </div>
+      ) : null}
     </div>
   );
 }
