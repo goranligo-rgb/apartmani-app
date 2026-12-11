@@ -2641,7 +2641,10 @@ export default async function RezervacijaDetaljPage({
                     type="number"
                     step="0.01"
                     min="0.01"
-                    defaultValue={ostatak > 0 ? ostatak.toFixed(2) : ""}
+                    defaultValue={
+                      ostatakPrikaz > 0 ? ostatakPrikaz.toFixed(2) : ""
+                    }
+                    placeholder={otpisanCijeli ? "Ostatak je otpisan." : undefined}
                     required
                   />
                 </Field>
@@ -2699,6 +2702,11 @@ export default async function RezervacijaDetaljPage({
             </form>
           </Card>
 
+          {otpisanCijeli ? (
+          <Card title="Zahtjev za uplatu">
+            <div className="alert-info">Ostatak je otpisan.</div>
+          </Card>
+          ) : (
           <Card title="Zahtjev za uplatu">
             <form action={kreirajZahtjevZaUplatu}>
               <input type="hidden" name="rezervacijaId" value={rezervacija.id} />
@@ -2713,7 +2721,7 @@ export default async function RezervacijaDetaljPage({
                     min="0.01"
                     defaultValue={
                       placeno > 0
-                        ? ostatak.toFixed(2)
+                        ? ostatakPrikaz.toFixed(2)
                         : Number(rezervacija.iznosPotvrde || 0).toFixed(2)
                     }
                     required
@@ -2753,6 +2761,7 @@ export default async function RezervacijaDetaljPage({
               </button>
             </form>
           </Card>
+          )}
         </section>
 
         <section className="row" style={{ marginBottom: 12 }}>
