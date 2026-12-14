@@ -25,6 +25,12 @@ import { normalizirajE164 } from "@/lib/twilio";
 import { sastaviCheckinSms } from "@/lib/smsCheckin";
 import { sastaviZahvalaSms } from "@/lib/smsZahvala";
 import { osigurajPoklonBon } from "@/lib/poklonBon";
+import {
+  imaOdjavuZahvale,
+  zadrziOdjavuZahvale,
+  odjavaUrl,
+  odjavaOneClickUrl,
+} from "@/lib/odjava-zahvala";
 import { rezerviraniJezik } from "@/lib/jezik";
 import { SmsPanel } from "./SmsPanel";
 import { WelcomePanel } from "./WelcomePanel";
@@ -1142,6 +1148,11 @@ export default async function RezervacijaDetaljPage({
     if (!r) throw new Error("Rezervacija nije pronađena.");
     if (!r.gost?.email) throw new Error("Gost nema upisanu email adresu.");
 
+    // GDPR: ručno slanje poštuje odjavu isto kao cron (zahvala-mail).
+    if (imaOdjavuZahvale(r.gost.oznake)) {
+      throw new Error("Gost se odjavio od zahvala (BEZ_ZAHVALE) — mail se ne šalje.");
+    }
+
     const slug = nazivToSlug(r.jedinica.objekt.naziv);
     if (!slug) throw new Error("Za ovaj objekt ne postoji stranica zahvale.");
 
@@ -1157,12 +1168,22 @@ export default async function RezervacijaDetaljPage({
       nazivObjekta: r.jedinica.objekt.naziv,
       zahvalaUrl: zahvalaUrl(appUrl, jezik, slug, rezervacijaId),
       boja: OBJEKT_BOJA[slug],
+      // Link za odjavu + List-Unsubscribe — isto kao cron (zahvala-mail).
+      odjavaUrl: odjavaUrl(appUrl, jezik, r.gost.id),
     });
 
     let mailStatus: "POSLANO" | "GRESKA" = "GRESKA";
     let mailGreska: string | null = null;
     try {
-      const res = await sendMail({ to: r.gost.email, subject, html });
+      const res = await sendMail({
+        to: r.gost.email,
+        subject,
+        html,
+        headers: {
+          "List-Unsubscribe": `<${odjavaOneClickUrl(appUrl, r.gost.id)}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      });
       if (res.ok) mailStatus = "POSLANO";
       else mailGreska = res.error || "Greška kod slanja maila.";
     } catch (error: any) {
@@ -1221,6 +1242,11 @@ export default async function RezervacijaDetaljPage({
     });
 
     if (!r) throw new Error("Rezervacija nije pronađena.");
+
+    // GDPR: ručno slanje poštuje odjavu isto kao cron (zahvala-sms).
+    if (imaOdjavuZahvale(r.gost?.oznake)) {
+      throw new Error("Gost se odjavio od zahvala (BEZ_ZAHVALE) — SMS se ne šalje.");
+    }
 
     const e164 = normalizirajE164(r.gost?.telefon);
     if (!e164) throw new Error("Gost nema ispravan broj telefona.");
@@ -1486,10 +1512,15 @@ export default async function RezervacijaDetaljPage({
           ime: true,
           prezime: true,
           email: true,
+          oznake: true,
           _count: { select: { rezervacije: true } },
         },
       });
       if (!sadasnji) throw new Error("Gost nije pronađen.");
+
+      // GDPR: BEZ_ZAHVALE nije checkbox na formi, pa ga oznake s forme nikad
+      // ne nose. Bez ovoga bi svako spremanje gosta tiho poništilo odjavu.
+      let oznakeSpremljene = zadrziOdjavuZahvale(oznake, sadasnji.oznake);
 
       // Gost dijeljen s drugim rezervacijama + promijenjeno ime ili email →
       // OVA rezervacija prelazi na gosta (email + ime + prezime), postojećeg ili
@@ -1508,9 +1539,21 @@ export default async function RezervacijaDetaljPage({
           { osvjeziKontakt: true },
         );
         ciljGostId = cilj.id;
+        // Zadrži odjavu ako ju je imao BILO stari BILO ciljni gost (ista
+        // osoba s ispravljenim imenom/emailom ne smije opet dobivati zahvale).
+        const ciljOznake = (
+          await tx.gost.findUnique({
+            where: { id: ciljGostId },
+            select: { oznake: true },
+          })
+        )?.oznake;
+        oznakeSpremljene = zadrziOdjavuZahvale(
+          oznake,
+          [sadasnji.oznake, ciljOznake].filter(Boolean).join(",")
+        );
         await tx.gost.update({
           where: { id: ciljGostId },
-          data: { napomena, oznake },
+          data: { napomena, oznake: oznakeSpremljene },
         });
       } else {
         await tx.gost.update({
@@ -1524,7 +1567,7 @@ export default async function RezervacijaDetaljPage({
             grad,
             drzava,
             napomena,
-            oznake,
+            oznake: oznakeSpremljene,
           },
         });
       }
@@ -1559,7 +1602,7 @@ export default async function RezervacijaDetaljPage({
             adresa,
             grad,
             drzava,
-            oznake,
+            oznake: oznakeSpremljene,
             napomena,
           }),
           korisnikIme: "Admin",

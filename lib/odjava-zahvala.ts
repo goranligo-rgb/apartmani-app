@@ -1,5 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import {
+  OZNAKA_BEZ_ZAHVALE,
+  imaOdjavuZahvale,
+  parseOznake,
+} from "@/lib/oznake-odjava";
 
 // Odjava od maila/SMS-a zahvale (poklon-bon nakon boravka; GDPR 6/1/f —
 // gost se može usprotiviti u bilo kojem trenutku).
@@ -12,18 +17,8 @@ import { prisma } from "@/lib/prisma";
 // pa linkovi iz već poslanih mailova (potpisani admin ključem) i dalje rade
 // nakon što se ODJAVA_SECRET doda.
 
-export const OZNAKA_BEZ_ZAHVALE = "BEZ_ZAHVALE";
-
-function parseOznake(oznake?: string | null): string[] {
-  return String(oznake || "")
-    .split(",")
-    .map((x) => x.trim())
-    .filter(Boolean);
-}
-
-export function imaOdjavuZahvale(oznake?: string | null): boolean {
-  return parseOznake(oznake).includes(OZNAKA_BEZ_ZAHVALE);
-}
+// Čiste funkcije žive u lib/oznake-odjava.ts (testabilno bez baze).
+export { OZNAKA_BEZ_ZAHVALE, imaOdjavuZahvale, zadrziOdjavuZahvale } from "@/lib/oznake-odjava";
 
 function valjan(secret: string | undefined): secret is string {
   return !!secret && secret.length >= 32;
