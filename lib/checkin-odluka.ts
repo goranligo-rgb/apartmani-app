@@ -47,6 +47,40 @@ export function prozorCheckinSms(
   };
 }
 
+// Statusi koji dobivaju TTLock šifru i check-in SMS (svi izvori). UPIT i
+// CEKA_* nisu potvrđeni/plaćeni — bez šifre za vrata. Isti popis koristi
+// /admin/ttlock/rezervacije.
+export const STATUSI_ZA_CHECKIN = [
+  "REZERVIRANO",
+  "POTVRDENO",
+  "CEKA_OSTATAK",
+  "PLACENO",
+] as const;
+
+// Tipovi TTLock osoba koje imaju vlastiti pristup — ako gost rezervacije ima
+// njihov telefon, radi se o vlasničkom/servisnom boravku: bez SMS-a i šifre.
+export const TIPOVI_OSOBLJA = ["VLASNIK", "CISTACICA", "SERVIS"] as const;
+
+// Usporedba telefona preko zadnjih 8 znamenki (neovisno o +385 / 0 / razmacima).
+// Kraće od 8 znamenki → null (premalo za pouzdanu usporedbu).
+export function telefonKljuc(telefon?: string | null): string | null {
+  const brojevi = String(telefon || "").replace(/\D/g, "");
+  return brojevi.length >= 8 ? brojevi.slice(-8) : null;
+}
+
+export function jeTelefonOsoblja(
+  telefonGosta: string | null | undefined,
+  osoblje: Array<{ telefon: string | null; tip: string }>
+): boolean {
+  const kljuc = telefonKljuc(telefonGosta);
+  if (!kljuc) return false;
+  return osoblje.some(
+    (o) =>
+      (TIPOVI_OSOBLJA as readonly string[]).includes(o.tip) &&
+      telefonKljuc(o.telefon) === kljuc
+  );
+}
+
 // Za dry-run ispis: sakrij šifru u tekstu SMS-a (*1234# → *****#).
 export function maskirajSifruUTekstu(tekst: string): string {
   return tekst.replace(/\*(\d{3,8})#/g, (_, b: string) => `*${"•".repeat(b.length)}#`);

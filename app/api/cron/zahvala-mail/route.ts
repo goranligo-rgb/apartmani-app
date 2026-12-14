@@ -85,6 +85,8 @@ export async function GET(request: Request) {
     where: {
       // BEZ izvor filtera — bon ide svim gostima (svi izvori).
       status: { notIn: NEAKTIVNI_STATUSI },
+      // Vlasnička/obiteljska rezervacija — bez zahvale i poklon-bona.
+      bezPorukaGostu: false,
       datumDo: { gte: ciljOd, lt: ciljDo },
     },
     include: {

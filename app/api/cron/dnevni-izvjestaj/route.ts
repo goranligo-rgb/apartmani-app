@@ -8,6 +8,11 @@ import {
   type IzvjestajStavka,
   type IzvjestajPaznja,
 } from "@/lib/smsIzvjestaj";
+import {
+  jeTelefonOsoblja,
+  STATUSI_ZA_CHECKIN,
+  TIPOVI_OSOBLJA,
+} from "@/lib/checkin-odluka";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +23,7 @@ const NEAKTIVNI_STATUSI: StatusRezervacije[] = [
   StatusRezervacije.OBRISANO,
 ];
 
-const PAZNJA_DANA = 2; // BOOKING dolasci unutar <= 2 dana bez šifre/welcome maila
+const PAZNJA_DANA = 2; // dolasci unutar <= 2 dana bez aktivne šifre (svi izvori) / welcome maila (BOOKING)
 
 function startOfDay(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -80,23 +85,39 @@ export async function GET(request: Request) {
     orderBy: { jedinica: { naziv: "asc" } },
   });
 
-  // PAZNJA: BOOKING dolasci unutar <= PAZNJA_DANA dana, bez TTLock šifre, sa
-  // šifrom koja NIJE aktivna na bravi (CEKA/GRESKA), ILI bez uspješno
-  // poslanog DOBRODOSLICA maila.
-  const paznjaRez = await prisma.rezervacija.findMany({
+  // PAZNJA: dolasci unutar <= PAZNJA_DANA dana (isti statusi kao check-in
+  // SMS, svi izvori, bez vlasničkih/obiteljskih) kojima jedinica ima bravu, a
+  // nema TTLock šifre ILI šifra NIJE aktivna na bravi (CEKA/GRESKA). Za BOOKING
+  // i dalje i: bez uspješno poslanog DOBRODOSLICA maila (mail ostaje BOOKING).
+  const imaBravu = { jedinica: { ttlockBrave: { some: {} } } };
+  const paznjaKandidati = await prisma.rezervacija.findMany({
     where: {
-      izvor: "BOOKING",
-      status: { notIn: NEAKTIVNI_STATUSI },
+      status: { in: [...STATUSI_ZA_CHECKIN] },
+      bezPorukaGostu: false,
       datumOd: { gte: danas, lt: addDays(danas, PAZNJA_DANA + 1) },
       OR: [
-        { ttlockSifre: { none: {} } },
-        { ttlockSifre: { some: { status: { not: "POSLANO" } } } },
-        { emailovi: { none: { tip: "DOBRODOSLICA", status: "POSLANO" } } },
+        { ...imaBravu, ttlockSifre: { none: {} } },
+        { ...imaBravu, ttlockSifre: { some: { status: { not: "POSLANO" } } } },
+        {
+          izvor: "BOOKING",
+          emailovi: { none: { tip: "DOBRODOSLICA", status: "POSLANO" } },
+        },
       ],
     },
-    include: { gost: gostSel, jedinica: jedinicaSel },
+    include: {
+      gost: { select: { ime: true, prezime: true, telefon: true } },
+      jedinica: jedinicaSel,
+    },
     orderBy: { datumOd: "asc" },
   });
+  // Vlasnik / čistačica / servis (telefon kao TTLock osoba) — nije problem.
+  const osoblje = await prisma.ttlockOsoba.findMany({
+    where: { tip: { in: [...TIPOVI_OSOBLJA] } },
+    select: { telefon: true, tip: true },
+  });
+  const paznjaRez = paznjaKandidati.filter(
+    (r) => !jeTelefonOsoblja(r.gost?.telefon, osoblje)
+  );
 
   const ulasci: IzvjestajStavka[] = ulasciRez.map((r) => ({
     jedinica: kratkaJedinica(r.jedinica.naziv, r.jedinica.vrsta),

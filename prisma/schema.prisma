@@ -262,6 +262,9 @@ model Rezervacija {
   bookingIcalUid       String? @unique // iCal UID iz BlokadaVanjskogKalendara.uid (stabilan kroz iCal sync)
   napomena             String?
   eCheckinLink         String? // link na vanjsku eCheckin/prijava-gosta formu (ručni unos)
+  // Vlasnička/obiteljska rezervacija: bez automatskog check-in SMS-a, TTLock
+  // šifre iz crona i poruka zahvale. SQL stupac dodan ručno u Supabase.
+  bezPorukaGostu       Boolean @default(false)
   automatskoCiscenje   Boolean @default(true)
   automatskaPosteljina Boolean @default(true)
 

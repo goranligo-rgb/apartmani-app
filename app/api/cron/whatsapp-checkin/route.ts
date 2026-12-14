@@ -10,8 +10,11 @@ import { nazivToSlug, brojApartmanaIzNaziva } from "@/lib/objekti";
 import { zagrebWallClockToInstant, startOfTodayInZagreb } from "@/lib/dates";
 import {
   jedinstvenaSifra,
+  jeTelefonOsoblja,
   maskirajSifruUTekstu,
   prozorCheckinSms,
+  STATUSI_ZA_CHECKIN,
+  TIPOVI_OSOBLJA,
 } from "@/lib/checkin-odluka";
 
 export const dynamic = "force-dynamic";
@@ -21,10 +24,8 @@ export const dynamic = "force-dynamic";
 const CHECKIN_TIME_HOUR = 16; // šifra vrijedi od datuma PRIJAVE 16:00
 const CHECKOUT_TIME_HOUR = 10; // do datuma ODJAVE 10:00
 
-const NEAKTIVNI_STATUSI: StatusRezervacije[] = [
-  StatusRezervacije.OTKAZANO,
-  StatusRezervacije.OBRISANO,
-];
+// Svi izvori (BOOKING, WEB, ADMIN…), ali samo potvrđene/plaćene rezervacije.
+const STATUSI: StatusRezervacije[] = [...STATUSI_ZA_CHECKIN];
 
 // Ista logika kao postojeći ručni TTLock flow: zadnje 4 znamenke telefona.
 function generirajSifruIzTelefona(telefon?: string | null): string {
@@ -107,8 +108,8 @@ export async function GET(request: Request) {
 
   const rezervacije = await prisma.rezervacija.findMany({
     where: {
-      izvor: "BOOKING",
-      status: { notIn: NEAKTIVNI_STATUSI },
+      // SMS je glavni kanal za SVE goste — bez filtera izvora.
+      status: { in: STATUSI },
       datumOd: { gte: prozor.od, lt: prozor.doIskljucivo },
     },
     include: {
@@ -128,6 +129,13 @@ export async function GET(request: Request) {
         select: { id: true },
       },
     },
+  });
+
+  // Vlasnik / čistačica / servis imaju vlastiti TTLock pristup; rezervacija s
+  // njihovim telefonom je vlasnički/servisni boravak — bez SMS-a i šifre.
+  const osoblje = await prisma.ttlockOsoba.findMany({
+    where: { tip: { in: [...TIPOVI_OSOBLJA] } },
+    select: { telefon: true, tip: true },
   });
 
   let poslano = 0;
@@ -152,10 +160,23 @@ export async function GET(request: Request) {
         continue;
       }
 
+      // Vlasnička/obiteljska rezervacija (ručno označena u adminu).
+      if (r.bezPorukaGostu) {
+        preskoceno++;
+        detalji.push({ rezervacijaId: r.id, ishod: "BEZ_PORUKA" });
+        continue;
+      }
+
       const e164 = normalizirajE164(r.gost?.telefon);
       if (!e164) {
         preskoceno++;
         detalji.push({ rezervacijaId: r.id, ishod: "NEMA_TELEFONA" });
+        continue;
+      }
+
+      if (jeTelefonOsoblja(r.gost?.telefon, osoblje)) {
+        preskoceno++;
+        detalji.push({ rezervacijaId: r.id, ishod: "OSOBLJE_VLASNIK" });
         continue;
       }
 

@@ -606,6 +606,8 @@ export default async function NovaAdminRezervacijaPage({
 
     const razlogPopusta = String(formData.get("razlogPopusta") || "").trim();
     const napomena = String(formData.get("napomena") || "").trim();
+    // Vlasnička/obiteljska rezervacija: bez automatskog SMS-a, šifre i zahvala.
+    const bezPorukaGostu = formData.get("bezPorukaGostu") === "on";
     const nacinKreiranja = String(formData.get("nacinKreiranja") || "");
 
     if (!jedinicaId || !datumOdRaw || !datumDoRaw || !ime) {
@@ -788,6 +790,7 @@ export default async function NovaAdminRezervacijaPage({
         valuta: "EUR",
         razlogPopusta: razlogPopusta || null,
         napomena: napomena || null,
+        bezPorukaGostu,
       },
     });
 
@@ -1456,6 +1459,23 @@ export default async function NovaAdminRezervacijaPage({
                         className="w-full border border-[#d8c8aa] bg-white px-3 py-2 text-[#2e2923] outline-none"
                       />
                     </Field>
+
+                    <label className="flex cursor-pointer items-start gap-3 border border-[#e2d8c8] bg-[#fcfaf6] p-3">
+                      <input
+                        type="checkbox"
+                        name="bezPorukaGostu"
+                        className="mt-1"
+                      />
+                      <span>
+                        <span className="block font-black text-[#2e2923]">
+                          Vlasnička / obiteljska rezervacija
+                        </span>
+                        <span className="text-sm text-[#6f665a]">
+                          Bez automatskog check-in SMS-a, TTLock šifre iz crona
+                          i poruka zahvale. Ručno slanje iz detalja ostaje moguće.
+                        </span>
+                      </span>
+                    </label>
 
                     <div className="space-y-2">
                       <label className="flex cursor-pointer gap-3 border border-[#e2d8c8] bg-[#fff6e2] p-3">

@@ -956,6 +956,39 @@ export default async function RezervacijaDetaljPage({
     redirect(`/admin/rezervacije/${rezervacijaId}`);
   }
 
+  // Vlasnička/obiteljska rezervacija: prekidač za automatski check-in SMS,
+  // TTLock šifru iz crona i poruke zahvale (Rezervacija.bezPorukaGostu).
+  async function promijeniBezPorukaGostu(formData: FormData) {
+    "use server";
+
+    // Eksplicitni guard (osim proxyja) — server action je javno dohvatljiv POST.
+    if (!(await adminSessionOk())) redirect("/admin/login");
+
+    const rezervacijaId = String(formData.get("rezervacijaId") || "");
+    if (!rezervacijaId) throw new Error("Nedostaje ID rezervacije.");
+    const nova = formData.get("bezPorukaGostu") === "1";
+
+    await prisma.rezervacija.update({
+      where: { id: rezervacijaId },
+      data: { bezPorukaGostu: nova },
+    });
+
+    await prisma.rezervacijaPromjena.create({
+      data: {
+        rezervacijaId,
+        tip: "BEZ_PORUKA_GOSTU",
+        opis: nova
+          ? "Označeno kao vlasnička/obiteljska rezervacija — bez automatskih poruka gostu."
+          : "Uklonjena oznaka vlasničke/obiteljske rezervacije — automatske poruke gostu uključene.",
+        noviPodaci: JSON.stringify({ bezPorukaGostu: nova }),
+        korisnikIme: "Admin",
+      },
+    });
+
+    revalidatePath(`/admin/rezervacije/${rezervacijaId}`);
+    redirect(`/admin/rezervacije/${rezervacijaId}`);
+  }
+
   async function posaljiSmsGostu(formData: FormData) {
     "use server";
 
@@ -2496,6 +2529,43 @@ export default async function RezervacijaDetaljPage({
           </Card>
 
           <Card title="Pošalji SMS gostu">
+            <form
+              action={promijeniBezPorukaGostu}
+              style={{
+                marginBottom: 10,
+                border: "1px solid #e2d8c8",
+                background: rezervacija.bezPorukaGostu ? "#fff9ef" : "#fcfaf6",
+                padding: "8px 10px",
+                fontSize: 12,
+              }}
+            >
+              <input type="hidden" name="rezervacijaId" value={rezervacija.id} />
+              <input
+                type="hidden"
+                name="bezPorukaGostu"
+                value={rezervacija.bezPorukaGostu ? "0" : "1"}
+              />
+              <div style={{ fontWeight: 700, marginBottom: 4 }}>
+                {rezervacija.bezPorukaGostu
+                  ? "Vlasnička / obiteljska rezervacija — automatski SMS, šifra iz crona i zahvale su ISKLJUČENI."
+                  : "Automatski check-in SMS i zahvale su uključeni."}
+              </div>
+              <button
+                type="submit"
+                style={{
+                  padding: "4px 10px",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  border: "1px solid #ccc",
+                  background: "#fff",
+                  cursor: "pointer",
+                }}
+              >
+                {rezervacija.bezPorukaGostu
+                  ? "Uključi automatske poruke"
+                  : "Označi kao vlasničku / obiteljsku"}
+              </button>
+            </form>
             <SmsPanel
               textovi={smsTextovi}
               defaultJezik={smsDefaultJezik}

@@ -5,8 +5,11 @@ import assert from "node:assert";
 import {
   aktivnaSifra,
   jedinstvenaSifra,
+  jeTelefonOsoblja,
   maskirajSifruUTekstu,
   prozorCheckinSms,
+  STATUSI_ZA_CHECKIN,
+  telefonKljuc,
 } from "./checkin-odluka";
 
 let prosao = 0;
@@ -150,6 +153,52 @@ test("šifra u SMS tekstu se maskira", () => {
     "Sifra: *••••# za ulaz"
   );
   assert.strictEqual(maskirajSifruUTekstu("bez sifre"), "bez sifre");
+});
+
+console.log("filter za check-in (P5)");
+
+test("statusi: samo potvrđene/plaćene rezervacije", () => {
+  assert.deepStrictEqual(
+    [...STATUSI_ZA_CHECKIN].sort(),
+    ["CEKA_OSTATAK", "PLACENO", "POTVRDENO", "REZERVIRANO"]
+  );
+  for (const s of ["UPIT", "CEKA_POTVRDU", "CEKA_AKONTACIJU", "OTKAZANO", "OBRISANO", "ZAVRSENO"]) {
+    assert.strictEqual((STATUSI_ZA_CHECKIN as readonly string[]).includes(s), false, s);
+  }
+});
+
+test("telefonKljuc: zadnjih 8 znamenki, neovisno o formatu", () => {
+  assert.strictEqual(telefonKljuc("+385 91 234 5678"), "12345678");
+  assert.strictEqual(telefonKljuc("091/234-5678"), "12345678");
+  assert.strictEqual(telefonKljuc("00385912345678"), "12345678");
+  assert.strictEqual(telefonKljuc("1234"), null);
+  assert.strictEqual(telefonKljuc(null), null);
+});
+
+const osoblje = [
+  { telefon: "+385 91 111 2222", tip: "VLASNIK" },
+  { telefon: "+385 98 333 4444", tip: "CISTACICA" },
+  { telefon: "+385 95 555 6666", tip: "SERVIS" },
+  { telefon: "+385 92 777 8888", tip: "GOST" },
+  { telefon: "+385 99 999 0000", tip: "OSTALO" },
+];
+
+test("vlasnik / čistačica / servis → preskoči", () => {
+  assert.strictEqual(jeTelefonOsoblja("0911112222", osoblje), true);
+  assert.strictEqual(jeTelefonOsoblja("+385983334444", osoblje), true);
+  assert.strictEqual(jeTelefonOsoblja("095 555 6666", osoblje), true);
+});
+
+test("GOST / OSTALO / nepoznat broj → ne preskači", () => {
+  assert.strictEqual(jeTelefonOsoblja("0927778888", osoblje), false);
+  assert.strictEqual(jeTelefonOsoblja("0999990000", osoblje), false);
+  assert.strictEqual(jeTelefonOsoblja("+49 170 1234567", osoblje), false);
+  assert.strictEqual(jeTelefonOsoblja(null, osoblje), false);
+  assert.strictEqual(jeTelefonOsoblja("123", osoblje), false);
+});
+
+test("osoba bez telefona se ignorira", () => {
+  assert.strictEqual(jeTelefonOsoblja("0911112222", [{ telefon: null, tip: "VLASNIK" }]), false);
 });
 
 console.log(`\nSvi testovi prošli (${prosao}).`);
