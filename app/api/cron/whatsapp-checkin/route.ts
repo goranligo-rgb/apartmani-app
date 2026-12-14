@@ -8,6 +8,7 @@ import { sastaviCheckinSms } from "@/lib/smsCheckin";
 import { rezerviraniJezik } from "@/lib/jezik";
 import { nazivToSlug, brojApartmanaIzNaziva } from "@/lib/objekti";
 import { zagrebWallClockToInstant } from "@/lib/dates";
+import { jedinstvenaSifra } from "@/lib/checkin-odluka";
 
 export const dynamic = "force-dynamic";
 
@@ -142,7 +143,8 @@ export async function GET(request: Request) {
       }
 
       // ── (b) Osiguraj zapise šifre (ne diraj postojeće ako već postoje) ──
-      const sifra = generirajSifruIzTelefona(r.gost?.telefon);
+      // novaSifra se koristi SAMO za nove zapise; u SMS ide šifra iz baze (d).
+      const novaSifra = generirajSifruIzTelefona(r.gost?.telefon);
       // Hrvatski zidni sat (16:00 prijava / 10:00 odjava) → ispravan UTC instant.
       // setHours bi na UTC serveru (Vercel) protumačio 16:00 kao UTC i brava bi
       // dobila +2h (ljeti). zagrebWallClockToInstant je DST-aware.
@@ -161,7 +163,7 @@ export async function GET(request: Request) {
           create: {
             rezervacijaId: r.id,
             bravaId: veza.bravaId,
-            sifra,
+            sifra: novaSifra,
             vrijediOd,
             vrijediDo,
             status: "CEKA",
@@ -245,6 +247,38 @@ export async function GET(request: Request) {
         continue;
       }
 
+      // ── (c2) Šifra za SMS = šifra iz baze (ona koja je na bravama) ──
+      // Postojeći zapis (npr. ručno spremljena šifra) upsert NE mijenja, pa
+      // lokalno izračunata novaSifra može biti drugačija od one na bravi.
+      // Ako brave imaju različite šifre, gost ne bi ušao — SMS ne šaljemo.
+      const sifraOdluka = jedinstvenaSifra(sifre);
+      if (!sifraOdluka.ok) {
+        const poruka =
+          sifraOdluka.razlog === "RAZLICITE_SIFRE"
+            ? "Šifre na bravama se razlikuju — SMS NIJE poslan. Uskladi šifre u TTLock pristupu."
+            : "Rezervacija nema šifru — SMS NIJE poslan.";
+
+        console.error(`[whatsapp-checkin] rez ${r.id}: ${poruka}`);
+
+        await prisma.whatsappPoruka.create({
+          data: {
+            rezervacijaId: r.id,
+            kanal: "SMS",
+            tip: "CHECKIN",
+            primatelj: e164,
+            templateSid: null,
+            varijable: {},
+            tekstPregled: "Poruka NIJE poslana — šifra nije jednoznačna.",
+            status: "GRESKA",
+            greska: poruka,
+          },
+        });
+
+        greske++;
+        detalji.push({ rezervacijaId: r.id, ishod: sifraOdluka.razlog });
+        continue;
+      }
+
       // ── (d) Sastavi SMS tekst (po jeziku gosta) i pošalji (Infobip) ──
       // Ista šifra otvara glavni ulaz i apartman (TTLock push to već gura na
       // obje brave). Tekst je ASCII (GSM-7); eCheckin red se izostavlja ako
@@ -256,7 +290,7 @@ export async function GET(request: Request) {
         objekt: r.jedinica.objekt.naziv, // pun naziv: "Apartments Eva" / "Luxury Apartments Marty" / "House Art"
         datumUlaska: formatDatumKratko(r.datumOd),
         datumIzlaska: formatDatumKratko(r.datumDo),
-        sifra,
+        sifra: sifraOdluka.sifra,
         // Broj apartmana samo za Eva/Marty; House Art → null (red se izostavlja).
         brojApartmana: brojApartmanaIzNaziva(r.jedinica.naziv),
         kontakt,
