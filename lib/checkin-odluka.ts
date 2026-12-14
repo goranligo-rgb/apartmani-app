@@ -25,6 +25,33 @@ export function jedinstvenaSifra(sifre: SifraZapis[]): SifraOdluka {
   return { ok: true, sifra: sifre[0].sifra.trim() };
 }
 
+/**
+ * Prozor check-in SMS-a: dolasci od DANAS do DANAS + danaPrije, uključivo.
+ * Prvi pokušaj je i dalje danaPrije dana prije dolaska; ako ne uspije (greška
+ * brave/Infobipa) ili rezervacija nastane kasnije, cron pokuša svaki sljedeći
+ * dan do dana dolaska. Prošli dolasci (datumOd < danas) NIKAD nisu u prozoru.
+ *
+ * `danasUtcPonoc` = UTC ponoć hrvatskog "danas" (startOfTodayInZagreb), pa je
+ * granica dana neovisna o zoni servera. datumOd je u bazi UTC podne (ili ponoć
+ * za Excel import) istog datuma — oboje upada u [od, doIskljucivo).
+ */
+export function prozorCheckinSms(
+  danasUtcPonoc: Date,
+  danaPrije: number
+): { od: Date; doIskljucivo: Date } {
+  const dana = Number.isFinite(danaPrije) && danaPrije >= 0 ? Math.floor(danaPrije) : 3;
+  const DAN_MS = 24 * 60 * 60 * 1000;
+  return {
+    od: new Date(danasUtcPonoc.getTime()),
+    doIskljucivo: new Date(danasUtcPonoc.getTime() + (dana + 1) * DAN_MS),
+  };
+}
+
+// Za dry-run ispis: sakrij šifru u tekstu SMS-a (*1234# → *****#).
+export function maskirajSifruUTekstu(tekst: string): string {
+  return tekst.replace(/\*(\d{3,8})#/g, (_, b: string) => `*${"•".repeat(b.length)}#`);
+}
+
 export type AktivnaSifraOdluka =
   | { ok: true; sifra: string }
   | { ok: false; razlog: "NEMA_SIFRE" | "NIJE_NA_BRAVI" | "RAZLICITE_SIFRE" };

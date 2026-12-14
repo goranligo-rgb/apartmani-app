@@ -7,8 +7,12 @@ import { imaInfobipKonfiguraciju, posaljiSmsInfobip } from "@/lib/infobip";
 import { sastaviCheckinSms } from "@/lib/smsCheckin";
 import { rezerviraniJezik } from "@/lib/jezik";
 import { nazivToSlug, brojApartmanaIzNaziva } from "@/lib/objekti";
-import { zagrebWallClockToInstant } from "@/lib/dates";
-import { jedinstvenaSifra } from "@/lib/checkin-odluka";
+import { zagrebWallClockToInstant, startOfTodayInZagreb } from "@/lib/dates";
+import {
+  jedinstvenaSifra,
+  maskirajSifruUTekstu,
+  prozorCheckinSms,
+} from "@/lib/checkin-odluka";
 
 export const dynamic = "force-dynamic";
 
@@ -21,16 +25,6 @@ const NEAKTIVNI_STATUSI: StatusRezervacije[] = [
   StatusRezervacije.OTKAZANO,
   StatusRezervacije.OBRISANO,
 ];
-
-function startOfDay(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
-
-function addDays(d: Date, days: number): Date {
-  const x = new Date(d);
-  x.setDate(x.getDate() + days);
-  return x;
-}
 
 // Ista logika kao postojeći ručni TTLock flow: zadnje 4 znamenke telefona.
 function generirajSifruIzTelefona(telefon?: string | null): string {
@@ -63,16 +57,22 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // DRY-RUN (?dryRun=1): ništa ne piše u bazu, ne zove TTLock ni Infobip —
+  // samo vrati koje bi rezervacije dobile SMS i kakav (šifra maskirana).
+  // Radi i kad je kill-switch isključen / Infobip nije konfiguriran, da se
+  // prije uključivanja vidi što bi prvi run poslao. I dalje traži CRON_SECRET.
+  const dryRun = new URL(request.url).searchParams.get("dryRun") === "1";
+
   // Kill-switch: automatski check-in SMS (i kreiranje/push TTLock šifri u ovom
   // cronu) radi SAMO uz CHECKIN_SMS_ENABLED="true" na serveru — isti obrazac
   // kao WELCOME_MAIL_ENABLED / THANK_YOU_SMS_ENABLED. Ručno slanje iz admina
   // ostaje moguće. VAŽNO: prije deploya postaviti varijablu u Vercelu, inače
   // se automatski SMS gasi.
-  if (process.env.CHECKIN_SMS_ENABLED !== "true") {
+  if (!dryRun && process.env.CHECKIN_SMS_ENABLED !== "true") {
     return NextResponse.json({ success: true, disabled: true });
   }
 
-  if (!imaInfobipKonfiguraciju()) {
+  if (!dryRun && !imaInfobipKonfiguraciju()) {
     return NextResponse.json({
       success: true,
       skipped: true,
@@ -97,9 +97,11 @@ export async function GET(request: Request) {
     process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
 
-  const danas = startOfDay(new Date());
-  const ciljOd = addDays(danas, danaPrije);
-  const ciljDo = addDays(ciljOd, 1);
+  // Prozor: dolasci od DANAS do DANAS + danaPrije (uključivo), po hrvatskom
+  // datumu. Prvi pokušaj ostaje danaPrije dana prije dolaska; neuspjeh (brava,
+  // Infobip) ili kasna rezervacija → cron pokuša opet svaki dan do dolaska.
+  // Prošli dolasci nikad nisu u prozoru (prvi run ne šalje za prošlost).
+  const prozor = prozorCheckinSms(startOfTodayInZagreb(), danaPrije);
 
   const kontakt = process.env.KONTAKT_TEL || "+385 98 700 415";
 
@@ -107,7 +109,7 @@ export async function GET(request: Request) {
     where: {
       izvor: "BOOKING",
       status: { notIn: NEAKTIVNI_STATUSI },
-      datumOd: { gte: ciljOd, lt: ciljDo },
+      datumOd: { gte: prozor.od, lt: prozor.doIskljucivo },
     },
     include: {
       gost: true,
@@ -117,7 +119,10 @@ export async function GET(request: Request) {
           ttlockBrave: { include: { brava: true } },
         },
       },
-      // idempotencija: ako već postoji uspješno poslana poruka, preskoči.
+      // Idempotencija: ako već postoji USPJEŠNO poslan CHECKIN SMS, preskoči.
+      // Broji i RUČNO poslane SMS-ove — admin akcija posaljiSmsGostu
+      // (app/admin/rezervacije/[id]/page.tsx) logira isti tip "CHECKIN".
+      // Neuspjeli pokušaji (GRESKA) ne blokiraju retry sljedeći dan.
       whatsappPoruke: {
         where: { status: "POSLANO", tip: "CHECKIN" },
         select: { id: true },
@@ -128,7 +133,16 @@ export async function GET(request: Request) {
   let poslano = 0;
   let preskoceno = 0;
   let greske = 0;
-  const detalji: Array<{ rezervacijaId: string; ishod: string }> = [];
+  const detalji: Array<{
+    rezervacijaId: string;
+    ishod: string;
+    // samo u dry-runu:
+    izvor?: string;
+    dolazak?: string;
+    jezik?: string;
+    sifreNaBravama?: string;
+    tekst?: string | null;
+  }> = [];
 
   for (const r of rezervacije) {
     try {
@@ -148,6 +162,49 @@ export async function GET(request: Request) {
       if (r.jedinica.ttlockBrave.length === 0) {
         preskoceno++;
         detalji.push({ rezervacijaId: r.id, ishod: "NEMA_BRAVE" });
+        continue;
+      }
+
+      // ── DRY-RUN: samo opiši što bi se dogodilo, bez ikakvog pisanja ──
+      if (dryRun) {
+        const postojece = await prisma.rezervacijaTtlockSifra.findMany({
+          where: { rezervacijaId: r.id },
+          select: { bravaId: true, sifra: true, status: true },
+        });
+        const novaZaDryRun = generirajSifruIzTelefona(r.gost?.telefon);
+        // Šifre kakve bi bile nakon (b): postojeće ostaju, nedostajuće se kreiraju.
+        const nakonUpserta = r.jedinica.ttlockBrave.map((veza) => {
+          const p = postojece.find((x) => x.bravaId === veza.bravaId);
+          return { sifra: p?.sifra ?? novaZaDryRun, status: p?.status ?? "CEKA" };
+        });
+        const odl = jedinstvenaSifra(nakonUpserta);
+        const tekst = odl.ok
+          ? maskirajSifruUTekstu(
+              sastaviCheckinSms({
+                jezik: rezerviraniJezik(r.gost),
+                ime: r.gost?.ime || "gost",
+                objekt: r.jedinica.objekt.naziv,
+                datumUlaska: formatDatumKratko(r.datumOd),
+                datumIzlaska: formatDatumKratko(r.datumDo),
+                sifra: odl.sifra,
+                brojApartmana: brojApartmanaIzNaziva(r.jedinica.naziv),
+                kontakt,
+                eCheckinLink: r.eCheckinLink,
+                appUrl,
+                slug: nazivToSlug(r.jedinica.objekt.naziv),
+                rezervacijaId: r.id,
+              })
+            )
+          : null;
+        detalji.push({
+          rezervacijaId: r.id,
+          ishod: odl.ok ? "DRY_RUN_BI_POSLAO" : `DRY_RUN_${odl.razlog}`,
+          izvor: r.izvor,
+          dolazak: formatDatumKratko(r.datumOd),
+          jezik: rezerviraniJezik(r.gost),
+          sifreNaBravama: nakonUpserta.map((x) => x.status).join(","),
+          tekst,
+        });
         continue;
       }
 
@@ -357,8 +414,10 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     success: true,
+    dryRun,
     danaPrije,
-    ciljDatum: ciljOd,
+    prozorOd: prozor.od,
+    prozorDoIskljucivo: prozor.doIskljucivo,
     pronadeno: rezervacije.length,
     poslano,
     preskoceno,

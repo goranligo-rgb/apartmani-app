@@ -268,7 +268,7 @@ export default async function AdminPostavkeNaplataPage({
 
             <Field
               label="SMS - dana prije dolaska"
-              help="Koliko dana prije dolaska cron šalje check-in SMS gostu."
+              help="Koliko dana prije dolaska cron prvi put šalje check-in SMS gostu. Ako ne uspije (brava, SMS) ili rezervacija nastane kasnije, pokušava svaki dan do dana dolaska."
             >
               <input
                 name="smsDanaPrije"
