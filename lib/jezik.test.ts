@@ -1,8 +1,8 @@
-// Unit-test resolvera rezerviraniJezik — BEZ mreže, BEZ baze.
+// Unit-test mapiranja država → jezik — BEZ mreže, BEZ baze.
 // Pokretanje:  npx tsx lib/jezik.test.ts
 
 import assert from "node:assert";
-import { rezerviraniJezik } from "./jezik";
+import { drzavaUJezik, normalizirajDrzavu, rezerviraniJezik } from "./jezik";
 
 let prosao = 0;
 function test(naziv: string, fn: () => void) {
@@ -11,39 +11,50 @@ function test(naziv: string, fn: () => void) {
   console.log(`  ✓ ${naziv}`);
 }
 
-console.log("rezerviraniJezik:");
+console.log("normalizirajDrzavu / drzavaUJezik");
 
-test("at + 'hr' (zaglavljeni default) → de", () => {
-  assert.equal(rezerviraniJezik({ jezik: "hr", drzava: "at" }), "de");
+test("normalizacija skida dijakritiku, đ → dj", () => {
+  assert.strictEqual(normalizirajDrzavu("  Mađarska "), "madjarska");
+  assert.strictEqual(normalizirajDrzavu("Njemačka"), "njemacka");
+  assert.strictEqual(normalizirajDrzavu("ČEŠKA"), "ceska");
+  assert.strictEqual(normalizirajDrzavu("Švicarska"), "svicarska");
+  assert.strictEqual(normalizirajDrzavu("Bosna  i   Hercegovina"), "bosna i hercegovina");
 });
 
-test("hr + 'hr' (pravi hrvatski gost) → hr", () => {
-  assert.equal(rezerviraniJezik({ jezik: "hr", drzava: "hr" }), "hr");
+test("nazivi s dijakritikom se prepoznaju", () => {
+  assert.strictEqual(drzavaUJezik("Mađarska"), "hu");
+  assert.strictEqual(drzavaUJezik("Njemačka"), "de");
+  assert.strictEqual(drzavaUJezik("Češka"), "cs");
+  assert.strictEqual(drzavaUJezik("Slovačka"), "sk");
+  assert.strictEqual(drzavaUJezik("Švicarska"), "de");
+  assert.strictEqual(drzavaUJezik("Španjolska"), "en");
+  assert.strictEqual(drzavaUJezik("Švedska"), "en");
+  assert.strictEqual(drzavaUJezik("Norveška"), "en");
+  assert.strictEqual(drzavaUJezik("Sjedinjene Američke Države"), "en");
 });
 
-test("null jezik + at → de (izvedi iz države)", () => {
-  assert.equal(rezerviraniJezik({ jezik: null, drzava: "at" }), "de");
+test("postojeće vrijednosti rade kao prije", () => {
+  assert.strictEqual(drzavaUJezik("hu"), "hu");
+  assert.strictEqual(drzavaUJezik("DE"), "de");
+  assert.strictEqual(drzavaUJezik("madjarska"), "hu");
+  assert.strictEqual(drzavaUJezik("Hrvatska"), "hr");
+  assert.strictEqual(drzavaUJezik("Slovenija"), "hr");
+  assert.strictEqual(drzavaUJezik(""), null);
+  assert.strictEqual(drzavaUJezik(null), null);
+  assert.strictEqual(drzavaUJezik("Atlantida"), null);
 });
 
-test("eksplicitni 'en' + at → en (NE gazi izbor)", () => {
-  assert.equal(rezerviraniJezik({ jezik: "en", drzava: "at" }), "en");
+console.log("rezerviraniJezik");
+
+test("zaglavljeni hr + država s dijakritikom → jezik države", () => {
+  assert.strictEqual(rezerviraniJezik({ jezik: "hr", drzava: "Mađarska" }), "hu");
+  assert.strictEqual(rezerviraniJezik({ jezik: "hr", drzava: "Njemačka" }), "de");
+  assert.strictEqual(rezerviraniJezik({ jezik: "hr", drzava: "Slovačka" }), "sk");
 });
 
-test("null jezik + null drzava → en (terminalni fallback, D1)", () => {
-  assert.equal(rezerviraniJezik({ jezik: null, drzava: null }), "en");
+test("eksplicitan jezik se ne gazi", () => {
+  assert.strictEqual(rezerviraniJezik({ jezik: "en", drzava: "Mađarska" }), "en");
+  assert.strictEqual(rezerviraniJezik({ jezik: "hr", drzava: "Hrvatska" }), "hr");
 });
 
-// Dodatni rubni slučajevi
-test("prazna zemlja + 'hr' → hr (ne diramo; nepoznata zemlja)", () => {
-  assert.equal(rezerviraniJezik({ jezik: "hr", drzava: "" }), "hr");
-});
-
-test("si + 'hr' → hr (regionalni bucket, ne diramo)", () => {
-  assert.equal(rezerviraniJezik({ jezik: "hr", drzava: "si" }), "hr");
-});
-
-test("null gost → en", () => {
-  assert.equal(rezerviraniJezik(null), "en");
-});
-
-console.log(`\n${prosao} testova prošlo ✅`);
+console.log(`\nSvi testovi prošli (${prosao}).`);

@@ -61,11 +61,25 @@ const MAP: Record<string, Locale> = {
   "australija": "en",
 };
 
+// Ključevi u MAP-u su bez dijakritike ("madjarska", "njemacka"), a u bazi
+// država često stoji s dijakritikom ("Mađarska", "Njemačka", "Češka").
+// Normalizacija: mala slova, đ → dj, ostala dijakritika se skida (NFD),
+// višestruki razmaci → jedan.
+export function normalizirajDrzavu(drzava: string): string {
+  return drzava
+    .trim()
+    .toLowerCase()
+    .replace(/đ/g, "dj")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, " ");
+}
+
 export function drzavaUJezik(
   drzava: string | null | undefined
 ): Locale | null {
   if (!drzava) return null;
-  const key = String(drzava).trim().toLowerCase();
+  const key = normalizirajDrzavu(String(drzava));
   if (!key) return null;
   return MAP[key] ?? null;
 }
