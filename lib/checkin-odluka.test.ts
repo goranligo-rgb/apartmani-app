@@ -2,7 +2,7 @@
 // Pokretanje:  npx tsx lib/checkin-odluka.test.ts
 
 import assert from "node:assert";
-import { jedinstvenaSifra } from "./checkin-odluka";
+import { aktivnaSifra, jedinstvenaSifra } from "./checkin-odluka";
 
 let prosao = 0;
 function test(naziv: string, fn: () => void) {
@@ -51,6 +51,49 @@ test("razmaci se ignoriraju", () => {
       { sifra: "5555 ", status: "POSLANO" },
     ]),
     { ok: true, sifra: "5555" }
+  );
+});
+
+console.log("aktivnaSifra");
+
+test("bez zapisa → NEMA_SIFRE", () => {
+  assert.deepStrictEqual(aktivnaSifra([]), { ok: false, razlog: "NEMA_SIFRE" });
+});
+
+test("sve POSLANO, ista šifra → ok", () => {
+  assert.deepStrictEqual(
+    aktivnaSifra([
+      { sifra: "1234", status: "POSLANO" },
+      { sifra: "1234", status: "POSLANO" },
+    ]),
+    { ok: true, sifra: "1234" }
+  );
+});
+
+test("jedna brava GRESKA → NIJE_NA_BRAVI", () => {
+  assert.deepStrictEqual(
+    aktivnaSifra([
+      { sifra: "1234", status: "POSLANO" },
+      { sifra: "1234", status: "GRESKA" },
+    ]),
+    { ok: false, razlog: "NIJE_NA_BRAVI" }
+  );
+});
+
+test("CEKA → NIJE_NA_BRAVI", () => {
+  assert.deepStrictEqual(aktivnaSifra([{ sifra: "1234", status: "CEKA" }]), {
+    ok: false,
+    razlog: "NIJE_NA_BRAVI",
+  });
+});
+
+test("sve POSLANO, različite šifre → RAZLICITE_SIFRE", () => {
+  assert.deepStrictEqual(
+    aktivnaSifra([
+      { sifra: "1111", status: "POSLANO" },
+      { sifra: "2222", status: "POSLANO" },
+    ]),
+    { ok: false, razlog: "RAZLICITE_SIFRE" }
   );
 });
 

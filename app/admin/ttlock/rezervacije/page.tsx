@@ -11,6 +11,7 @@ import {
   formatDateTimeZaMail,
 } from "@/lib/mailovi";
 import { rezerviraniJezik } from "@/lib/jezik";
+import { aktivnaSifra, opisRazlogaSifre } from "@/lib/checkin-odluka";
 
 export const dynamic = "force-dynamic";
 
@@ -229,6 +230,13 @@ async function posaljiSifruGostu(formData: FormData) {
 
     if (!rezervacija?.gost?.email) return;
     if (rezervacija.ttlockSifre.length === 0) return;
+
+    // Gostu šaljemo samo šifru AKTIVNU na svim bravama (POSLANO, ista šifra).
+    // CEKA/GRESKA → gost ne bi ušao; admin dobije razlog umjesto tihog slanja.
+    const sifraOdluka = aktivnaSifra(rezervacija.ttlockSifre);
+    if (!sifraOdluka.ok) {
+        throw new Error(opisRazlogaSifre(sifraOdluka.razlog));
+    }
 
     const prva = rezervacija.ttlockSifre[0];
     const jezik = odaberiJezikMaila(rezerviraniJezik(rezervacija.gost));

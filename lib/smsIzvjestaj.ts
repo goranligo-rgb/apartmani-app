@@ -18,7 +18,7 @@ function spoji(stavke: IzvjestajStavka[]): string {
 
 /**
  * Sastavi dnevni izvještaj SMS. Redovi: "Ulaz: ...", "Izlaz: ...",
- * "PAZNJA: ... - upisi TTLock i eCheckin". Prazni redovi se izostavljaju.
+ * "PAZNJA: ... - provjeri TTLock i eCheckin". Prazni redovi se izostavljaju.
  * Vraća null ako nema niti jednog događaja (tada se SMS NE šalje).
  */
 export function sastaviIzvjestajSms(p: {
@@ -34,7 +34,7 @@ export function sastaviIzvjestajSms(p: {
     const lista = p.paznja
       .map((x) => `${x.jedinica} ${x.gost} ${x.datum}`)
       .join(", ");
-    redovi.push(`PAZNJA: ${lista} - upisi TTLock i eCheckin`);
+    redovi.push(`PAZNJA: ${lista} - provjeri TTLock i eCheckin`);
   }
 
   return redovi.length ? redovi.join("\n") : null;

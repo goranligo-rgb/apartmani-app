@@ -25,6 +25,7 @@ import { normalizirajE164 } from "@/lib/twilio";
 import { sastaviCheckinSms } from "@/lib/smsCheckin";
 import { sastaviZahvalaSms } from "@/lib/smsZahvala";
 import { osigurajPoklonBon } from "@/lib/poklonBon";
+import { aktivnaSifra, opisRazlogaSifre } from "@/lib/checkin-odluka";
 import {
   imaOdjavuZahvale,
   zadrziOdjavuZahvale,
@@ -419,7 +420,11 @@ export default async function RezervacijaDetaljPage({
 
   // ── SMS panel: preduvjeti + predispunjen predložak ─────────────────────
   const infobipOk = imaInfobipKonfiguraciju();
-  const imaSifru = rezervacija.ttlockSifre.length > 0;
+  // Ručni SMS smije ići samo sa šifrom koja je AKTIVNA na svim bravama.
+  const smsSifraOdluka = aktivnaSifra(rezervacija.ttlockSifre);
+  const smsSifraNapomena = smsSifraOdluka.ok
+    ? null
+    : opisRazlogaSifre(smsSifraOdluka.razlog);
 
   const smsKontakt = process.env.KONTAKT_TEL || "+385 98 700 415";
 
@@ -971,19 +976,17 @@ export default async function RezervacijaDetaljPage({
       where: { id: rezervacijaId },
       include: {
         gost: true,
-        ttlockSifre: { select: { id: true } },
+        ttlockSifre: { select: { sifra: true, status: true } },
       },
     });
 
     if (!r) throw new Error("Rezervacija nije pronađena.");
 
-    // Ručno slanje NE provjerava TTLock push status (admin zna što radi), ALI
-    // šifra mora postojati — inače nema što poslati. Fallback iz telefona se
-    // koristi samo za prikaz, ne za stvarno slanje.
-    if (r.ttlockSifre.length === 0) {
-      throw new Error(
-        "Za ovu rezervaciju još nije generirana šifra. Prvo spremi šifru u TTLock pristupu."
-      );
+    // Šifra mora biti AKTIVNA na svim bravama (POSLANO) — inače gost dobiva
+    // broj koji ne otvara vrata. CEKA/GRESKA blokira slanje.
+    const sifraOdluka = aktivnaSifra(r.ttlockSifre);
+    if (!sifraOdluka.ok) {
+      throw new Error(opisRazlogaSifre(sifraOdluka.razlog));
     }
 
     // Normaliziraj u E.164 (doda + ako fali, sredi format). Infobip interno
@@ -1055,12 +1058,19 @@ export default async function RezervacijaDetaljPage({
         jedinica: { include: { objekt: true } },
         // Šifra se SAMO ČITA s rezervacije (TTLock se ne dira); red se izostavi
         // ako šifre nema.
-        ttlockSifre: { orderBy: { createdAt: "asc" }, take: 1 },
+        ttlockSifre: { select: { sifra: true, status: true } },
       },
     });
 
     if (!r) throw new Error("Rezervacija nije pronađena.");
     if (!r.gost?.email) throw new Error("Gost nema upisanu email adresu.");
+
+    // Postoji šifra koja NIJE aktivna na bravi (CEKA/GRESKA/različite) →
+    // blokiraj (gost ne bi ušao). Bez ikakve šifre mail ide bez reda sa šifrom.
+    const sifraOdluka = aktivnaSifra(r.ttlockSifre);
+    if (!sifraOdluka.ok && sifraOdluka.razlog !== "NEMA_SIFRE") {
+      throw new Error(opisRazlogaSifre(sifraOdluka.razlog));
+    }
 
     const slug = nazivToSlug(r.jedinica.objekt.naziv);
     if (!slug) throw new Error("Za ovaj objekt ne postoji welcome vodič.");
@@ -1075,7 +1085,7 @@ export default async function RezervacijaDetaljPage({
       jezik,
       ime: r.gost.ime || "goste",
       nazivObjekta: r.jedinica.objekt.naziv,
-      sifra: r.ttlockSifre[0]?.sifra || null,
+      sifra: sifraOdluka.ok ? sifraOdluka.sifra : null,
       eCheckinLink: r.eCheckinLink,
       datumOd: r.datumOd,
       datumDo: r.datumDo,
@@ -2491,7 +2501,7 @@ export default async function RezervacijaDetaljPage({
               defaultJezik={smsDefaultJezik}
               rezervacijaId={rezervacija.id}
               infobokOk={infobipOk}
-              imaSifru={imaSifru}
+              sifraNapomena={smsSifraNapomena}
               posalji={posaljiSmsGostu}
             />
           </Card>

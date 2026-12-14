@@ -80,8 +80,9 @@ export async function GET(request: Request) {
     orderBy: { jedinica: { naziv: "asc" } },
   });
 
-  // PAZNJA: BOOKING dolasci unutar <= PAZNJA_DANA dana, bez TTLock šifre ILI bez
-  // uspješno poslanog DOBRODOSLICA maila.
+  // PAZNJA: BOOKING dolasci unutar <= PAZNJA_DANA dana, bez TTLock šifre, sa
+  // šifrom koja NIJE aktivna na bravi (CEKA/GRESKA), ILI bez uspješno
+  // poslanog DOBRODOSLICA maila.
   const paznjaRez = await prisma.rezervacija.findMany({
     where: {
       izvor: "BOOKING",
@@ -89,6 +90,7 @@ export async function GET(request: Request) {
       datumOd: { gte: danas, lt: addDays(danas, PAZNJA_DANA + 1) },
       OR: [
         { ttlockSifre: { none: {} } },
+        { ttlockSifre: { some: { status: { not: "POSLANO" } } } },
         { emailovi: { none: { tip: "DOBRODOSLICA", status: "POSLANO" } } },
       ],
     },

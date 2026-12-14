@@ -18,6 +18,7 @@ import {
   type VodicSekcija,
 } from "@/lib/vodic";
 import { dohvatiPrijevode } from "@/lib/mailovi";
+import { aktivnaSifra } from "@/lib/checkin-odluka";
 
 const poppins = Poppins({
   subsets: ["latin", "latin-ext"],
@@ -214,13 +215,18 @@ export default async function WelcomePage({
       include: {
         gost: true,
         jedinica: { include: { objekt: true } },
-        ttlockSifre: { orderBy: { createdAt: "asc" } },
+        ttlockSifre: { select: { sifra: true, status: true } },
       },
     });
     if (r && nazivToSlug(r.jedinica.objekt.naziv) === slug) {
       pers = {
         ime: r.gost?.ime || "",
-        sifra: r.ttlockSifre[0]?.sifra || null,
+        // Samo šifra AKTIVNA na svim bravama (POSLANO); CEKA/GRESKA se ne
+        // prikazuje (gost ne bi ušao) — blok sa šifrom se tada izostavlja.
+        sifra: (() => {
+          const o = aktivnaSifra(r.ttlockSifre);
+          return o.ok ? o.sifra : null;
+        })(),
         eCheckinLink: r.eCheckinLink || null,
         datumOd: r.datumOd,
         datumDo: r.datumDo,

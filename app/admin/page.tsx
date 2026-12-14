@@ -85,7 +85,8 @@ export default async function AdminPage() {
 
   // Welcome-mail upozorenja: BOOKING rezervacije s dolaskom unutar smsDanaPrije
   // (kada TTLock šifra već treba postojati — SMS cron ju kreira) kojima welcome
-  // mail NIJE poslan jer NEMAJU šifru. Prije tog prozora je "nema šifre" normalno
+  // mail NIJE poslan jer NEMAJU šifru ili šifra NIJE aktivna na bravi
+  // (CEKA/GRESKA — welcome mail i SMS je tada ne šalju). Prije tog prozora je "nema šifre" normalno
   // stanje, ne problem. Sve izvedeno upitom — bez nove tablice.
   const postavkeNaplate = await prisma.postavkeNaplate.findFirst({
     orderBy: { createdAt: "asc" },
@@ -100,7 +101,10 @@ export default async function AdminPage() {
         lt: startOfDay(addDays(new Date(), smsDanaPrije + 1)),
       },
       emailovi: { none: { tip: "DOBRODOSLICA" } },
-      ttlockSifre: { none: {} },
+      OR: [
+        { ttlockSifre: { none: {} } },
+        { ttlockSifre: { some: { status: { not: "POSLANO" } } } },
+      ],
     },
     include: { gost: true, jedinica: { include: { objekt: true } } },
     orderBy: { datumOd: "asc" },
@@ -423,7 +427,8 @@ export default async function AdminPage() {
 
               <p className="mt-1 text-sm text-[#7a2f2a]">
                 Gost dolazi uskoro, a welcome mail nije poslan jer rezervacija
-                nema TTLock šifru. Dodaj šifru — cron šalje mail sljedeći dan.
+                nema TTLock šifru ili šifra nije aktivna na bravi (CEKA/GRESKA).
+                Spremi šifru i pošalji je na brave — cron šalje mail sljedeći dan.
               </p>
             </div>
 
@@ -448,8 +453,8 @@ export default async function AdminPage() {
                           </div>
 
                           <div className="mt-1 text-sm font-black text-[#9b1f15]">
-                            Gost dolazi {dolazakTekst(dana)} — kreiraj šifru i
-                            pošalji welcome
+                            Gost dolazi {dolazakTekst(dana)} — provjeri šifru
+                            na bravi i pošalji welcome
                           </div>
                         </div>
 

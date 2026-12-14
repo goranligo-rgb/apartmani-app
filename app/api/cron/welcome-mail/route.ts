@@ -8,6 +8,7 @@ import { vodicJezik, OBJEKT_BOJA } from "@/lib/vodic";
 import { dohvatiPrijevode } from "@/lib/mailovi";
 import { rezerviraniJezik } from "@/lib/jezik";
 import { nazivToSlug, brojApartmanaIzNaziva } from "@/lib/objekti";
+import { aktivnaSifra } from "@/lib/checkin-odluka";
 
 export const dynamic = "force-dynamic";
 
@@ -100,7 +101,8 @@ export async function GET(request: Request) {
       },
       // UVJET ŠIFRE: bez TTLock šifre mail se NE šalje (cron pokušava opet sutra).
       // Vrijednost šifre ide u mail (čita se s rezervacije, TTLock se ne dira).
-      ttlockSifre: { select: { sifra: true }, orderBy: { createdAt: "asc" }, take: 1 },
+      // Samo šifra AKTIVNA na svim bravama (POSLANO) smije u mail.
+      ttlockSifre: { select: { sifra: true, status: true } },
     },
   });
 
@@ -126,10 +128,16 @@ export async function GET(request: Request) {
         continue;
       }
 
-      // UVJET ŠIFRE: bez šifre ne šaljemo — sljedeći dan cron pokuša opet.
-      if (r.ttlockSifre.length === 0) {
+      // UVJET ŠIFRE: šifra mora postojati i biti aktivna na svim bravama
+      // (POSLANO). CEKA/GRESKA → ne šaljemo; sljedeći dan cron pokuša opet.
+      const sifraOdluka = aktivnaSifra(r.ttlockSifre);
+      if (!sifraOdluka.ok) {
         nemaSifra++;
-        detalji.push({ rezervacijaId: r.id, ishod: "NEMA_SIFRE" });
+        detalji.push({
+          rezervacijaId: r.id,
+          ishod:
+            sifraOdluka.razlog === "NEMA_SIFRE" ? "NEMA_SIFRE" : "SIFRA_NIJE_AKTIVNA",
+        });
         continue;
       }
 
@@ -150,7 +158,7 @@ export async function GET(request: Request) {
         jezik,
         ime: r.gost.ime || "goste",
         nazivObjekta: r.jedinica.objekt.naziv,
-        sifra: r.ttlockSifre[0]?.sifra || null,
+        sifra: sifraOdluka.sifra,
         eCheckinLink: r.eCheckinLink,
         datumOd: r.datumOd,
         datumDo: r.datumDo,

@@ -18,14 +18,15 @@ export function SmsPanel({
   defaultJezik,
   rezervacijaId,
   infobokOk,
-  imaSifru,
+  sifraNapomena,
   posalji,
 }: {
   textovi: Record<Jezik, string>;
   defaultJezik: Jezik;
   rezervacijaId: string;
   infobokOk: boolean;
-  imaSifru: boolean;
+  // null = šifra je aktivna na svim bravama; inače razlog zašto se ne šalje.
+  sifraNapomena: string | null;
   posalji: (formData: FormData) => Promise<void>;
 }) {
   const [jezik, setJezik] = useState<Jezik>(defaultJezik);
@@ -38,7 +39,7 @@ export function SmsPanel({
     setTekst(textovi[j]);
   }
 
-  const onemoguceno = !infobokOk || !imaSifru;
+  const onemoguceno = !infobokOk || sifraNapomena !== null;
 
   return (
     <form action={posalji}>
@@ -100,7 +101,7 @@ export function SmsPanel({
         </div>
       )}
 
-      {infobokOk && !imaSifru && (
+      {infobokOk && sifraNapomena !== null && (
         <div
           style={{
             marginBottom: 8,
@@ -112,7 +113,7 @@ export function SmsPanel({
             color: "#7a5a22",
           }}
         >
-          Nema generirane šifre — prvo je spremi u TTLock pristupu.
+          {sifraNapomena}
         </div>
       )}
 
