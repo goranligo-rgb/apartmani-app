@@ -63,6 +63,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // Kill-switch: automatski check-in SMS (i kreiranje/push TTLock šifri u ovom
+  // cronu) radi SAMO uz CHECKIN_SMS_ENABLED="true" na serveru — isti obrazac
+  // kao WELCOME_MAIL_ENABLED / THANK_YOU_SMS_ENABLED. Ručno slanje iz admina
+  // ostaje moguće. VAŽNO: prije deploya postaviti varijablu u Vercelu, inače
+  // se automatski SMS gasi.
+  if (process.env.CHECKIN_SMS_ENABLED !== "true") {
+    return NextResponse.json({ success: true, disabled: true });
+  }
+
   if (!imaInfobipKonfiguraciju()) {
     return NextResponse.json({
       success: true,
