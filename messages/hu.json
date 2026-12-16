@@ -109,6 +109,7 @@
       "bathrooms": "Fürdőszobák",
       "pool": "Medence",
       "shared": "Közös",
+      "private": "Privát",
       "no": "Nem",
       "amenitiesTitle": "Apartman felszereltsége",
       "amenitiesTitleHouse": "Ház felszereltsége",
@@ -139,7 +140,7 @@
     "marty": {
       "heroSubtitle": "5 apartman · közös medence",
       "sectionTitle": "Marty Apartmanok",
-      "intro": "5 különböző méretű apartmanból álló komplexum. Minden apartman hozzáférést biztosít a Marty vendégek számára fenntartott közös medencéhez.",
+      "intro": "5 különböző méretű apartmanból álló komplexum. A Luxury Apartments Marty saját medencével rendelkezik, amelyet a ház mind az 5 apartmanjának vendégei közösen használnak.",
       "infoApartmaniLabel": "Apartmanok",
       "infoApartmaniValue": "5 egység",
       "infoEtazeLabel": "Emeletek",
@@ -157,9 +158,9 @@
       }
     },
     "house-art": {
-      "heroSubtitle": "Privát ház legfeljebb 10 fő részére · közös medence",
+      "heroSubtitle": "Privát ház legfeljebb 10 fő részére · saját medence",
       "sectionTitle": "House Art",
-      "intro": "A House Art egy privát ház családi nyaralásra 5 hálószobával, 3 fürdőszobával és egy közös medencével, amelyet a Luxury Apartments Marty szállással oszt meg.",
+      "intro": "A House Art egy privát ház családi nyaraláshoz 5 hálószobával, 3 fürdőszobával és saját medencével, amelyet kizárólag a ház vendégei használhatnak.",
       "infoTipLabel": "Típus",
       "infoTipValue": "Privát ház",
       "infoSpavaceLabel": "Hálószobák",
@@ -349,9 +350,9 @@
     },
     "house-art": {
       "title": "House Art – Privát ház Malinskán, Krk",
-      "description": "A House Art egy privát ház Malinskán, Krk szigetén, legfeljebb 10 fő részére, 5 hálószobával, 3 fürdőszobával és közös medencével.",
+      "description": "A House Art egy privát ház Malinskán, Krk szigetén, legfeljebb 10 fő részére, 5 hálószobával, 3 fürdőszobával és saját, csak a ház vendégeinek fenntartott medencével.",
       "amenities": [
-        "Közös medence",
+        "Privát medence",
         "Ingyenes Wi-Fi",
         "Klíma",
         "Parkoló",

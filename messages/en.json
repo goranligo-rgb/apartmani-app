@@ -109,6 +109,7 @@
       "bathrooms": "Bathrooms",
       "pool": "Pool",
       "shared": "Shared",
+      "private": "Private",
       "no": "No",
       "amenitiesTitle": "Amenities",
       "amenitiesTitleHouse": "Amenities",
@@ -139,7 +140,7 @@
     "marty": {
       "heroSubtitle": "5 apartments · shared pool",
       "sectionTitle": "Marty Apartments",
-      "intro": "A complex of five apartments in varying sizes. Every apartment has access to the shared pool reserved for Marty guests.",
+      "intro": "A complex of five apartments in varying sizes. Luxury Apartments Marty has its own pool, shared by the guests of all 5 apartments in the house.",
       "infoApartmaniLabel": "Apartments",
       "infoApartmaniValue": "5 units",
       "infoEtazeLabel": "Floors",
@@ -157,9 +158,9 @@
       }
     },
     "house-art": {
-      "heroSubtitle": "Private house for up to 10 guests · shared pool",
+      "heroSubtitle": "Private house for up to 10 guests · private pool",
       "sectionTitle": "House Art",
-      "intro": "House Art is a private holiday home with 5 bedrooms, 3 bathrooms and a pool shared with Luxury Apartments Marty.",
+      "intro": "House Art is a private holiday home for families with 5 bedrooms, 3 bathrooms and its own pool, reserved exclusively for guests of the house.",
       "infoTipLabel": "Type",
       "infoTipValue": "Private house",
       "infoSpavaceLabel": "Bedrooms",
@@ -349,9 +350,9 @@
     },
     "house-art": {
       "title": "House Art – Private house in Malinska, Krk",
-      "description": "House Art is a private house in Malinska on Krk Island sleeping up to 10 guests, with 5 bedrooms, 3 bathrooms and a shared pool.",
+      "description": "House Art is a private house in Malinska on Krk Island sleeping up to 10 guests, with 5 bedrooms, 3 bathrooms and its own pool for house guests only.",
       "amenities": [
-        "Shared pool",
+        "Private pool",
         "Free Wi-Fi",
         "Air conditioning",
         "Parking",

@@ -109,6 +109,7 @@
       "bathrooms": "Badezimmer",
       "pool": "Pool",
       "shared": "Gemeinsam",
+      "private": "Privat",
       "no": "Nein",
       "amenitiesTitle": "Ausstattung des Apartments",
       "amenitiesTitleHouse": "Ausstattung des Hauses",
@@ -139,7 +140,7 @@
     "marty": {
       "heroSubtitle": "5 Apartments · gemeinsamer Pool",
       "sectionTitle": "Marty Apartments",
-      "intro": "Ein Komplex aus 5 Apartments unterschiedlicher Größe. Jedes Apartment hat Zugang zum gemeinsamen Pool, der Marty-Gästen vorbehalten ist.",
+      "intro": "Ein Komplex aus 5 Apartments unterschiedlicher Größe. Luxury Apartments Marty hat einen eigenen Pool, den die Gäste aller 5 Apartments im Haus gemeinsam nutzen.",
       "infoApartmaniLabel": "Apartments",
       "infoApartmaniValue": "5 Einheiten",
       "infoEtazeLabel": "Etagen",
@@ -157,9 +158,9 @@
       }
     },
     "house-art": {
-      "heroSubtitle": "Privates Haus für bis zu 10 Personen · gemeinsamer Pool",
+      "heroSubtitle": "Privates Haus für bis zu 10 Personen · eigener Pool",
       "sectionTitle": "House Art",
-      "intro": "House Art ist ein privates Haus für Familienurlaube mit 5 Schlafzimmern, 3 Badezimmern und einem gemeinsamen Pool, den es mit Luxury Apartments Marty teilt.",
+      "intro": "House Art ist ein privates Ferienhaus für Familien mit 5 Schlafzimmern, 3 Badezimmern und einem eigenen Pool, der ausschließlich den Gästen des Hauses vorbehalten ist.",
       "infoTipLabel": "Typ",
       "infoTipValue": "Privates Haus",
       "infoSpavaceLabel": "Schlafzimmer",
@@ -349,9 +350,9 @@
     },
     "house-art": {
       "title": "House Art – Privates Haus in Malinska, Krk",
-      "description": "House Art ist ein privates Haus in Malinska auf der Insel Krk für bis zu 10 Personen, mit 5 Schlafzimmern, 3 Badezimmern und einem gemeinsamen Pool.",
+      "description": "House Art ist ein privates Haus in Malinska auf der Insel Krk für bis zu 10 Personen, mit 5 Schlafzimmern, 3 Badezimmern und eigenem Pool nur für die Gäste des Hauses.",
       "amenities": [
-        "Gemeinsamer Pool",
+        "Privatpool",
         "Kostenloses WLAN",
         "Klimaanlage",
         "Parkplatz",

@@ -109,6 +109,7 @@
       "bathrooms": "Kúpeľne",
       "pool": "Bazén",
       "shared": "Spoločný",
+      "private": "Súkromný",
       "no": "Nie",
       "amenitiesTitle": "Vybavenie apartmánu",
       "amenitiesTitleHouse": "Vybavenie domu",
@@ -139,7 +140,7 @@
     "marty": {
       "heroSubtitle": "5 apartmánov · spoločný bazén",
       "sectionTitle": "Apartmány Marty",
-      "intro": "Komplex 5 apartmánov rôznych veľkostí. Každý apartmán má prístup k spoločnému bazénu vyhradenému pre hostí Marty.",
+      "intro": "Komplex 5 apartmánov rôznych veľkostí. Luxury Apartments Marty má vlastný bazén, ktorý spoločne využívajú hostia všetkých 5 apartmánov v dome.",
       "infoApartmaniLabel": "Apartmány",
       "infoApartmaniValue": "5 jednotiek",
       "infoEtazeLabel": "Poschodia",
@@ -157,9 +158,9 @@
       }
     },
     "house-art": {
-      "heroSubtitle": "Súkromný dom pre maximálne 10 osôb · spoločný bazén",
+      "heroSubtitle": "Súkromný dom pre maximálne 10 osôb · vlastný bazén",
       "sectionTitle": "House Art",
-      "intro": "House Art je súkromný dom pre rodinné dovolenky s 5 spálňami, 3 kúpeľňami a spoločným bazénom, ktorý zdieľa s Luxury Apartments Marty.",
+      "intro": "House Art je súkromný dom pre rodinnú dovolenku s 5 spálňami, 3 kúpeľňami a vlastným bazénom, určeným len pre hostí domu.",
       "infoTipLabel": "Typ",
       "infoTipValue": "Súkromný dom",
       "infoSpavaceLabel": "Spálne",
@@ -349,9 +350,9 @@
     },
     "house-art": {
       "title": "House Art – Súkromný dom v Malinskej, Krk",
-      "description": "House Art je súkromný dom v Malinskej na ostrove Krk pre maximálne 10 osôb, s 5 spálňami, 3 kúpeľňami a spoločným bazénom.",
+      "description": "House Art je súkromný dom v Malinskej na ostrove Krk pre maximálne 10 osôb, s 5 spálňami, 3 kúpeľňami a vlastným bazénom len pre hostí domu.",
       "amenities": [
-        "Spoločný bazén",
+        "Súkromný bazén",
         "Bezplatné Wi-Fi",
         "Klimatizácia",
         "Parkovanie",

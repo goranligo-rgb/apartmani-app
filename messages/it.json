@@ -109,6 +109,7 @@
       "bathrooms": "Bagni",
       "pool": "Piscina",
       "shared": "Condivisa",
+      "private": "Privata",
       "no": "No",
       "amenitiesTitle": "Dotazioni dell'appartamento",
       "amenitiesTitleHouse": "Dotazioni della casa",
@@ -139,7 +140,7 @@
     "marty": {
       "heroSubtitle": "5 appartamenti · piscina condivisa",
       "sectionTitle": "Appartamenti Marty",
-      "intro": "Un complesso di 5 appartamenti di diverse dimensioni. Ogni appartamento ha accesso alla piscina condivisa riservata agli ospiti Marty.",
+      "intro": "Un complesso di 5 appartamenti di diverse dimensioni. Luxury Apartments Marty dispone di una piscina propria, condivisa dagli ospiti di tutti i 5 appartamenti della casa.",
       "infoApartmaniLabel": "Appartamenti",
       "infoApartmaniValue": "5 unità",
       "infoEtazeLabel": "Piani",
@@ -157,9 +158,9 @@
       }
     },
     "house-art": {
-      "heroSubtitle": "Casa privata per un massimo di 10 persone · piscina condivisa",
+      "heroSubtitle": "Casa privata per un massimo di 10 persone · piscina privata",
       "sectionTitle": "House Art",
-      "intro": "House Art è una casa privata per vacanze in famiglia con 5 camere da letto, 3 bagni e una piscina condivisa con Luxury Apartments Marty.",
+      "intro": "House Art è una casa privata per vacanze in famiglia con 5 camere da letto, 3 bagni e una piscina propria, riservata esclusivamente agli ospiti della casa.",
       "infoTipLabel": "Tipo",
       "infoTipValue": "Casa privata",
       "infoSpavaceLabel": "Camere da letto",
@@ -349,9 +350,9 @@
     },
     "house-art": {
       "title": "House Art – Casa privata a Malinska, Krk",
-      "description": "House Art è una casa privata a Malinska sull'isola di Krk per un massimo di 10 persone, con 5 camere da letto, 3 bagni e piscina condivisa.",
+      "description": "House Art è una casa privata a Malinska sull'isola di Krk per un massimo di 10 persone, con 5 camere da letto, 3 bagni e piscina privata riservata agli ospiti della casa.",
       "amenities": [
-        "Piscina condivisa",
+        "Piscina privata",
         "Wi-Fi gratuito",
         "Aria condizionata",
         "Parcheggio",

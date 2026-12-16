@@ -109,6 +109,7 @@
       "bathrooms": "Łazienki",
       "pool": "Basen",
       "shared": "Wspólny",
+      "private": "Prywatny",
       "no": "Nie",
       "amenitiesTitle": "Wyposażenie apartamentu",
       "amenitiesTitleHouse": "Wyposażenie domu",
@@ -139,7 +140,7 @@
     "marty": {
       "heroSubtitle": "5 apartamentów · wspólny basen",
       "sectionTitle": "Apartamenty Marty",
-      "intro": "Kompleks 5 apartamentów o różnych wielkościach. Każdy apartament ma dostęp do wspólnego basenu zarezerwowanego dla gości Marty.",
+      "intro": "Kompleks 5 apartamentów o różnych wielkościach. Luxury Apartments Marty ma własny basen, z którego wspólnie korzystają goście wszystkich 5 apartamentów w budynku.",
       "infoApartmaniLabel": "Apartamenty",
       "infoApartmaniValue": "5 jednostek",
       "infoEtazeLabel": "Piętra",
@@ -157,9 +158,9 @@
       }
     },
     "house-art": {
-      "heroSubtitle": "Prywatny dom dla maksymalnie 10 osób · wspólny basen",
+      "heroSubtitle": "Prywatny dom dla maksymalnie 10 osób · własny basen",
       "sectionTitle": "House Art",
-      "intro": "House Art to prywatny dom na rodzinne wakacje z 5 sypialniami, 3 łazienkami i wspólnym basenem, który dzieli z Luxury Apartments Marty.",
+      "intro": "House Art to prywatny dom na rodzinne wakacje z 5 sypialniami, 3 łazienkami i własnym basenem, przeznaczonym wyłącznie dla gości domu.",
       "infoTipLabel": "Typ",
       "infoTipValue": "Prywatny dom",
       "infoSpavaceLabel": "Sypialnie",
@@ -349,9 +350,9 @@
     },
     "house-art": {
       "title": "House Art – Prywatny dom w Malinsce, Krk",
-      "description": "House Art to prywatny dom w Malinsce na wyspie Krk dla maksymalnie 10 osób, z 5 sypialniami, 3 łazienkami i wspólnym basenem.",
+      "description": "House Art to prywatny dom w Malinsce na wyspie Krk dla maksymalnie 10 osób, z 5 sypialniami, 3 łazienkami i własnym basenem tylko dla gości domu.",
       "amenities": [
-        "Basen wspólny",
+        "Prywatny basen",
         "Bezpłatne Wi-Fi",
         "Klimatyzacja",
         "Parking",

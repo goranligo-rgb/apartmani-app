@@ -258,11 +258,8 @@ export default async function HouseArtPage({
 
                   <div>
                     <b className="text-[#2e2923]">{tCommon("pool")}</b>
-                    <div>
-                      {jedinica.sharedPool
-                        ? tCommon("shared")
-                        : tCommon("no")}
-                    </div>
+                    {/* House Art ima vlastiti bazen samo za goste kuće — ne dijeli ga s Martyjem. */}
+                    <div>{tCommon("private")}</div>
                   </div>
                 </div>
 

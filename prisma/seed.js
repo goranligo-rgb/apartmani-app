@@ -98,7 +98,7 @@ const objektiSeed = [
         brojSpavacihSoba: 5,
         brojKupaona: 3,
         imaSpavanjeUDnevnom: false,
-        sharedPool: true,
+        sharedPool: false, // vlastiti bazen samo za goste kuće, ne dijeli se s Martyjem
         sortOrder: 10,
         napomena:
           "Master bedroom sa svojom kupaonom, na prvom katu još 2 sobe + 1 kupaona, na drugom katu 2 sobe + 1 kupaona.",

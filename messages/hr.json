@@ -109,6 +109,7 @@
       "bathrooms": "Kupaonice",
       "pool": "Bazen",
       "shared": "Zajednički",
+      "private": "Privatni",
       "no": "Ne",
       "amenitiesTitle": "Oprema apartmana",
       "amenitiesTitleHouse": "Oprema kuće",
@@ -139,7 +140,7 @@
     "marty": {
       "heroSubtitle": "5 apartmana · zajednički bazen",
       "sectionTitle": "Apartmani Marty",
-      "intro": "Kompleks od 5 apartmana različitih veličina. Svaki apartman ima pristup zajedničkom bazenu koji pripada Marty apartmanima.",
+      "intro": "Kompleks od 5 apartmana različitih veličina. Luxury Apartments Marty ima vlastiti bazen, koji zajednički koriste gosti svih 5 apartmana u kući.",
       "infoApartmaniLabel": "Apartmani",
       "infoApartmaniValue": "5 jedinica",
       "infoEtazeLabel": "Etaže",
@@ -157,9 +158,9 @@
       }
     },
     "house-art": {
-      "heroSubtitle": "Privatna kuća za do 10 osoba · zajednički bazen",
+      "heroSubtitle": "Privatna kuća za do 10 osoba · vlastiti bazen",
       "sectionTitle": "House Art",
-      "intro": "House Art je privatna kuća za obiteljski odmor s 5 spavaćih soba, 3 kupaone i zajedničkim bazenom koji dijeli s objektom Luxury Apartments Marty.",
+      "intro": "House Art je privatna kuća za obiteljski odmor s 5 spavaćih soba, 3 kupaonice i vlastitim bazenom, namijenjenim samo gostima kuće.",
       "infoTipLabel": "Tip",
       "infoTipValue": "Privatna kuća",
       "infoSpavaceLabel": "Spavaće sobe",
@@ -349,9 +350,9 @@
     },
     "house-art": {
       "title": "House Art – Privatna kuća u Malinskoj, Krk",
-      "description": "House Art je privatna kuća u Malinskoj na otoku Krku za do 10 osoba, s 5 spavaćih soba, 3 kupaone i zajedničkim bazenom.",
+      "description": "House Art je privatna kuća u Malinskoj na otoku Krku za do 10 osoba, s 5 spavaćih soba, 3 kupaonice i vlastitim bazenom samo za goste kuće.",
       "amenities": [
-        "Zajednički bazen",
+        "Privatni bazen",
         "Besplatan WiFi",
         "Klima uređaj",
         "Parking",
